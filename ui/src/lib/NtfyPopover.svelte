@@ -12,6 +12,8 @@
   import {
     BrowserNotifications,
     browserNotificationPermission,
+    watchBrowserNotificationPermission,
+    type BrowserNotificationPermission,
   } from "$lib/browserNotifications";
   import {
     fetchNtfy,
@@ -63,12 +65,11 @@
   let suppressClicksUntil = 0;
   let hasBaseline = false;
   let browserNotifications: BrowserNotifications | undefined;
-  let browserPermission = $state<NotificationPermission | "unsupported">(
-    "unsupported",
-  );
+  let browserPermission = $state<BrowserNotificationPermission>("unsupported");
   let browserEnabled = $state(false);
   let requestingPermission = $state(false);
   let browserError = $state("");
+  let browserNotice = $state("");
 
   function syncBrowserPermission() {
     browserPermission = browserNotificationPermission();
@@ -79,9 +80,20 @@
     if (!browserNotifications || requestingPermission) return;
     requestingPermission = true;
     browserError = "";
+    browserNotice = "";
     try {
-      if (browserEnabled) browserNotifications.disable();
-      else await browserNotifications.enable();
+      if (browserEnabled) {
+        browserNotifications.disable();
+      } else {
+        const result = await browserNotifications.enable();
+        if (result.status === "unanswered")
+          browserError =
+            "The browser did not grant permission. If no prompt appeared, it was blocked quietly: allow notifications from the address bar or this site's settings.";
+        else if (result.status === "enabled")
+          browserNotice = result.testDelivered
+            ? "Enabled. A test alert was sent; if it did not appear, allow this browser in your system notification settings."
+            : "Enabled, but this device did not display a test alert. Check your system notification settings for this browser.";
+      }
     } catch {
       browserError =
         "Unable to enable browser notifications. Check this site's browser permissions.";
@@ -96,6 +108,9 @@
       openAll(id),
     );
     syncBrowserPermission();
+    const unwatchPermission = watchBrowserNotificationPermission(
+      syncBrowserPermission,
+    );
     let disposed = false;
     let events: EventSource | undefined;
     void load().finally(() => {
@@ -107,6 +122,7 @@
     const timer = window.setInterval(() => void load(), AUTO_SYNC_INTERVAL_MS);
     return () => {
       disposed = true;
+      unwatchPermission();
       browserNotifications?.dispose();
       events?.close();
       window.clearInterval(timer);
@@ -548,6 +564,8 @@
           browser or installed app.
         {:else if browserPermission === "denied"}
           Notifications are blocked. Allow them in your browser's site settings.
+        {:else if browserNotice && browserEnabled}
+          {browserNotice}
         {:else}
           Show alerts on this device while Pandan is running.
         {/if}

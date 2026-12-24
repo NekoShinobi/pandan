@@ -1,10 +1,19 @@
 import type { NtfyNotification } from "./api";
 
 const MESSAGE_TYPE = "PANDAN_OPEN_NOTIFICATION";
+const TEST_MESSAGE_TYPE = "PANDAN_TEST_NOTIFICATION";
 const HISTORY_LIMIT = 200;
 
-export function browserNotificationPermission():
-  NotificationPermission | "unsupported" {
+export type BrowserNotificationPermission =
+  NotificationPermission | "unsupported";
+
+// `default` after a request means the prompt was dismissed or never shown,
+// for example when the browser quietly suppresses notification prompts.
+export type BrowserNotificationEnableResult =
+  | { status: "enabled"; testDelivered: boolean }
+  | { status: "unanswered" | "denied" | "unsupported" };
+
+export function browserNotificationPermission(): BrowserNotificationPermission {
   if (
     typeof window === "undefined" ||
     !window.isSecureContext ||
@@ -13,6 +22,26 @@ export function browserNotificationPermission():
     return "unsupported";
   }
   return Notification.permission;
+}
+
+// Reports permission changes made outside Pandan, such as in site settings.
+export function watchBrowserNotificationPermission(onChange: () => void) {
+  let disposed = false;
+  let status: PermissionStatus | undefined;
+  void navigator.permissions
+    ?.query({ name: "notifications" })
+    .then((result) => {
+      if (disposed) return;
+      status = result;
+      status.addEventListener("change", onChange);
+    })
+    .catch(() => {
+      // Window focus still resynchronises browsers without this query.
+    });
+  return () => {
+    disposed = true;
+    status?.removeEventListener("change", onChange);
+  };
 }
 
 // One instance belongs to the authenticated shell, never to a topic page.
@@ -45,16 +74,61 @@ export class BrowserNotifications {
     return this.#enabled && browserNotificationPermission() === "granted";
   }
 
-  async enable() {
+  async enable(): Promise<BrowserNotificationEnableResult> {
     const permission = browserNotificationPermission();
-    if (permission === "unsupported" || permission === "denied") return false;
+    if (permission === "unsupported" || permission === "denied")
+      return { status: permission };
     // This must run directly from a click, before any other asynchronous work.
     const result =
       permission === "granted"
         ? permission
         : await Notification.requestPermission();
-    if (this.#disposed || result !== "granted") return false;
+    if (this.#disposed) return { status: "unanswered" };
+    if (result === "denied") return { status: "denied" };
+    if (result !== "granted") return { status: "unanswered" };
     this.#setEnabled(true);
+    return { status: "enabled", testDelivered: await this.#sendTest() };
+  }
+
+  // A visible confirmation proves the OS delivers alerts for this browser.
+  async #sendTest() {
+    try {
+      return await this.#display(
+        "Browser notifications are on",
+        {
+          body: "Pandan will alert this device about new ntfy deliveries while it is running.",
+          icon: "/icon-192.png",
+          tag: `pandan:${this.userId}:browser-notification-test`,
+          data: { type: TEST_MESSAGE_TYPE },
+        },
+        () => {},
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  async #display(
+    title: string,
+    options: NotificationOptions,
+    onClick: () => void,
+  ) {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (this.#disposed || !this.enabled()) return false;
+    if (registration?.active) {
+      await registration.showNotification(title, options);
+      return true;
+    }
+    // Development and desktop browsers without an active service worker.
+    const native = new Notification(title, options);
+    this.#native.add(native);
+    native.onclose = () => this.#native.delete(native);
+    native.onclick = () => {
+      native.close();
+      if (this.#disposed) return;
+      window.focus();
+      onClick();
+    };
     return true;
   }
 
@@ -103,8 +177,6 @@ export class BrowserNotifications {
     }
     if (this.#shown.has(notification.id)) return;
 
-    const registration = await navigator.serviceWorker?.getRegistration();
-    if (this.#disposed || !this.enabled()) return;
     const options: NotificationOptions = {
       body:
         count > 1
@@ -119,20 +191,10 @@ export class BrowserNotifications {
       },
     };
     const title = notification.title || notification.topic_label || "Pandan";
-    if (registration?.active) {
-      await registration.showNotification(title, options);
-    } else {
-      // Development and desktop browsers without an active service worker.
-      const native = new Notification(title, options);
-      this.#native.add(native);
-      native.onclose = () => this.#native.delete(native);
-      native.onclick = () => {
-        native.close();
-        if (this.#disposed) return;
-        window.focus();
-        this.onOpen(notification.id);
-      };
-    }
+    if (
+      !(await this.#display(title, options, () => this.onOpen(notification.id)))
+    )
+      return;
     this.#shown.add(notification.id);
     this.#shown = new Set([...this.#shown].slice(-HISTORY_LIMIT));
     try {
