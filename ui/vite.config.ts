@@ -8,6 +8,22 @@ export default defineConfig(() => {
 
   return {
     plugins: [tailwindcss(), sveltekit()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Lazy pages otherwise generate a request per shared Lucide icon.
+            groups: [
+              {
+                name: "shared-icons",
+                test: /node_modules\/lucide-svelte\//,
+                minShareCount: 2,
+              },
+            ],
+          },
+        },
+      },
+    },
     // `ogl` is reached only through `await import("ogl")` in the WebGL
     // backdrops, so Vite's cold-start scanner never sees it. Without this it is
     // discovered once the page is already running, which re-optimizes the

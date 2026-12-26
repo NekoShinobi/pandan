@@ -527,7 +527,7 @@
 
   {#if loading && !data}
     <div class="ntfy-loading" aria-label="Loading notifications">
-      {#each Array(5) as index (index)}<i></i>{/each}
+      {#each Array(5) as _, index (index)}<i></i>{/each}
     </div>
   {:else if !data?.connection}
     <div class="ntfy-empty large" data-od-id="ntfy-connect-empty-state">

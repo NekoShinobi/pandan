@@ -59,42 +59,24 @@
   import AnimatedList from "$lib/components/AnimatedList.svelte";
   import PandanColorPicker from "$lib/components/PandanColorPicker.svelte";
   import PandanDatePicker from "$lib/components/PandanDatePicker.svelte";
-  import AnnouncementsPage from "$lib/AnnouncementsPage.svelte";
   import AudioVisualization from "$lib/AudioVisualization.svelte";
   import AudioVisualizationControl from "$lib/AudioVisualizationControl.svelte";
   import BackgroundSettings from "$lib/BackgroundSettings.svelte";
   import BrandingSettings from "$lib/BrandingSettings.svelte";
-  import BookmarksPage from "$lib/BookmarksPage.svelte";
   import PrismaticBurst from "$lib/components/PrismaticBurst.svelte";
-  import CalendarPage from "$lib/CalendarPage.svelte";
-  import CodingPage from "$lib/CodingPage.svelte";
-  import ContactsPage from "$lib/ContactsPage.svelte";
   import DashboardWidgetCard from "$lib/DashboardWidgetCard.svelte";
   import DashboardWidgetSettingsDialog from "$lib/DashboardWidgetSettingsDialog.svelte";
-  import DownloadsPage from "$lib/DownloadsPage.svelte";
   import EmbeddedPage from "$lib/EmbeddedPage.svelte";
   import EmbeddedPageIcon from "$lib/EmbeddedPageIcon.svelte";
-  import EmbeddedPagesSettings from "$lib/EmbeddedPagesSettings.svelte";
-  import JournalPage from "$lib/JournalPage.svelte";
   import JellyfinSettings from "$lib/JellyfinSettings.svelte";
-  import KanbanPage from "$lib/KanbanPage.svelte";
-  import LinesPage from "$lib/LinesPage.svelte";
-  import LogsSettings from "$lib/LogsSettings.svelte";
-  import NtfyPage from "$lib/NtfyPage.svelte";
+  import LazyPage from "$lib/LazyPage.svelte";
   import NtfyPopover from "$lib/NtfyPopover.svelte";
   import NtfyPriority from "$lib/NtfyPriority.svelte";
   import NetworkAccessSettings from "$lib/NetworkAccessSettings.svelte";
   import OllamaSettings from "$lib/OllamaSettings.svelte";
-  import MusicPage from "$lib/MusicPage.svelte";
-  import PodcastsPage from "$lib/PodcastsPage.svelte";
   import PwaInstallSettings from "$lib/PwaInstallSettings.svelte";
-  import RssReaderPage from "$lib/RssReaderPage.svelte";
   import SidebarUtilities from "$lib/SidebarUtilities.svelte";
-  import SubscriptionsPage from "$lib/SubscriptionsPage.svelte";
-  import TradingPage from "$lib/TradingPage.svelte";
   import TypedHeading from "$lib/TypedHeading.svelte";
-  import WallsPage from "$lib/WallsPage.svelte";
-  import YoutubePage from "$lib/YoutubePage.svelte";
   import {
     MAX_PLAYBACK_VOLUME,
     SKIP_BACK_SECONDS,
@@ -5143,11 +5125,17 @@
               {/if}
             </section>
           {:else if activeSection === "announcements"}
-            <AnnouncementsPage viewerRole={dashboard.user.role} />
+            <LazyPage
+              page={import("$lib/AnnouncementsPage.svelte")}
+              props={{ viewerRole: dashboard.user.role }}
+            />
           {:else if activeSection === "bookmarks"}
-            <BookmarksPage
-              administrator={dashboard.user.role === "administrator"}
-              onToast={showToast}
+            <LazyPage
+              page={import("$lib/BookmarksPage.svelte")}
+              props={{
+                administrator: dashboard.user.role === "administrator",
+                onToast: showToast,
+              }}
             />
           {:else if activeSection === "tasks"}
             <section class="feature-page product-page" data-od-id="tasks-page">
@@ -5943,63 +5931,96 @@
               </div>
             </section>
           {:else if activeSection === "kanban"}
-            <KanbanPage section={kanbanSection} viewerId={dashboard.user.id} />
+            <LazyPage
+              page={import("$lib/KanbanPage.svelte")}
+              props={{
+                section: kanbanSection,
+                viewerId: dashboard.user.id,
+              }}
+            />
           {:else if activeSection === "calendar"}
-            <CalendarPage
-              {tasks}
-              weekStart={dashboard.settings.calendar_week_start}
-              onEditTask={openCalendarTask}
-              onOpenContact={openCalendarContact}
-              initialDate={calendarDetailDate}
-              onInitialDateHandled={() => (calendarDetailDate = null)}
+            <LazyPage
+              page={import("$lib/CalendarPage.svelte")}
+              props={{
+                tasks,
+                weekStart: dashboard.settings.calendar_week_start,
+                onEditTask: openCalendarTask,
+                onOpenContact: openCalendarContact,
+                initialDate: calendarDetailDate,
+                onInitialDateHandled: () => (calendarDetailDate = null),
+              }}
             />
           {:else if activeSection === "contacts"}
-            <ContactsPage
-              initialContactId={contactDetailId}
-              onInitialContactHandled={() => (contactDetailId = null)}
+            <LazyPage
+              page={import("$lib/ContactsPage.svelte")}
+              props={{
+                initialContactId: contactDetailId,
+                onInitialContactHandled: () => (contactDetailId = null),
+              }}
             />
           {:else if activeSection === "rss"}
-            <RssReaderPage />
+            <LazyPage page={import("$lib/RssReaderPage.svelte")} props={{}} />
           {:else if activeSection === "journal"}
-            <JournalPage />
+            <LazyPage page={import("$lib/JournalPage.svelte")} props={{}} />
           {:else if activeSection === "lines"}
-            <LinesPage
-              viewerId={dashboard.user.id}
-              viewerName={dashboard.settings.display_name}
-              viewerRole={dashboard.user.role}
-              defaultVisibility={dashboard.settings.lines_default_visibility}
-              homeToken={linesHomeToken}
+            <LazyPage
+              page={import("$lib/LinesPage.svelte")}
+              props={{
+                viewerId: dashboard.user.id,
+                viewerName: dashboard.settings.display_name,
+                viewerRole: dashboard.user.role,
+                defaultVisibility: dashboard.settings.lines_default_visibility,
+                homeToken: linesHomeToken,
+              }}
             />
           {:else if activeSection === "walls"}
-            <WallsPage
-              viewerId={dashboard.user.id}
-              viewerRole={dashboard.user.role}
-              onwallapplied={handleWallApplied}
+            <LazyPage
+              page={import("$lib/WallsPage.svelte")}
+              props={{
+                viewerId: dashboard.user.id,
+                viewerRole: dashboard.user.role,
+                onwallapplied: handleWallApplied,
+              }}
             />
           {:else if activeSection === "youtube"}
-            <YoutubePage ondownload={openDownload} />
+            <LazyPage
+              page={import("$lib/YoutubePage.svelte")}
+              props={{ ondownload: openDownload }}
+            />
           {:else if activeSection === "downloads"}
-            <DownloadsPage
-              viewerRole={dashboard.user.role}
-              initialUrl={downloadsPrefillUrl}
-              onPrefillHandled={() => (downloadsPrefillUrl = "")}
+            <LazyPage
+              page={import("$lib/DownloadsPage.svelte")}
+              props={{
+                viewerRole: dashboard.user.role,
+                initialUrl: downloadsPrefillUrl,
+                onPrefillHandled: () => (downloadsPrefillUrl = ""),
+              }}
             />
           {:else if activeSection === "podcasts"}
-            <PodcastsPage viewerRole={dashboard.user.role} />
+            <LazyPage
+              page={import("$lib/PodcastsPage.svelte")}
+              props={{ viewerRole: dashboard.user.role }}
+            />
           {:else if activeSection === "music"}
-            <MusicPage
-              onOpenAccountSettings={() => openSettings("user-settings")}
-              onOpenAdminSettings={() =>
-                openSettings(
-                  dashboard?.user.role === "administrator"
-                    ? "network-settings"
-                    : "user-settings",
-                )}
+            <LazyPage
+              page={import("$lib/MusicPage.svelte")}
+              props={{
+                onOpenAccountSettings: () => openSettings("user-settings"),
+                onOpenAdminSettings: () =>
+                  openSettings(
+                    dashboard?.user.role === "administrator"
+                      ? "network-settings"
+                      : "user-settings",
+                  ),
+              }}
             />
           {:else if activeSection === "coding"}
-            <CodingPage />
+            <LazyPage page={import("$lib/CodingPage.svelte")} props={{}} />
           {:else if activeSection === "subscriptions"}
-            <SubscriptionsPage />
+            <LazyPage
+              page={import("$lib/SubscriptionsPage.svelte")}
+              props={{}}
+            />
           {:else if activeSection === "settings"}
             <section
               class="settings-page product-page"
@@ -6280,12 +6301,15 @@
                           </section>
                         </div>
                       {:else if settingsCategory === "custom-pages"}
-                        <EmbeddedPagesSettings
-                          pages={dashboard.embedded_pages}
-                          isAdministrator={dashboard.user.role ===
-                            "administrator"}
-                          onPagesChange={applyEmbeddedPages}
-                          onPageDeleted={handleEmbeddedPageDeleted}
+                        <LazyPage
+                          page={import("$lib/EmbeddedPagesSettings.svelte")}
+                          props={{
+                            pages: dashboard.embedded_pages,
+                            isAdministrator:
+                              dashboard.user.role === "administrator",
+                            onPagesChange: applyEmbeddedPages,
+                            onPageDeleted: handleEmbeddedPageDeleted,
+                          }}
                         />
                       {:else if settingsCategory === "user-settings"}
                         <div
@@ -6828,7 +6852,10 @@
                           <NetworkAccessSettings />
                         </div>
                       {:else if settingsCategory === "logs" && dashboard.user.role === "administrator"}
-                        <LogsSettings />
+                        <LazyPage
+                          page={import("$lib/LogsSettings.svelte")}
+                          props={{}}
+                        />
                       {:else if settingsCategory === "user-management" && dashboard.user.role === "administrator"}
                         <section
                           class="settings-surface user-management-settings"
@@ -6990,13 +7017,16 @@
             </section>
           {:else if activeSection === "notifications"}
             {#key ntfyFocusedNotificationId}
-              <NtfyPage
-                focusNotificationId={ntfyFocusedNotificationId}
-                onConfigurationChanged={() => (ntfyRevision += 1)}
+              <LazyPage
+                page={import("$lib/NtfyPage.svelte")}
+                props={{
+                  focusNotificationId: ntfyFocusedNotificationId,
+                  onConfigurationChanged: () => (ntfyRevision += 1),
+                }}
               />
             {/key}
           {:else if activeSection === "trading"}
-            <TradingPage />
+            <LazyPage page={import("$lib/TradingPage.svelte")} props={{}} />
           {:else if activeEmbeddedPage}
             <EmbeddedPage
               page={activeEmbeddedPage}
