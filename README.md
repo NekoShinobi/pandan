@@ -375,7 +375,7 @@ Both production and development containers use this endpoint for their Docker he
 Host development requires:
 
 - Rust stable 1.94 or newer for the locked SQLx dependencies, plus `rust-analyzer`, `rustfmt`, and Clippy. The workspace declares Rust 1.89 for its own crates.
-- Bun 1.3.10 and Node.js (Node 24 is used by the development container);
+- Bun 1.3.10 and Node.js (Node 26 is used by the development container);
 - [Just](https://just.systems/);
 - [Bacon](https://dystroy.org/bacon/) for Rust rebuild/restart behavior; and
 - libdav1d 1.3.0 or newer with its development headers (`libdav1d-dev` on Debian/Ubuntu), which the
