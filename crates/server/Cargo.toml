@@ -24,23 +24,25 @@ actix-files = "0.6.10"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
 tracing-actix-web = "0.7"
-argon2 = { version = "0.5.3", features = ["rand"] }
-rand_core = { version = "0.6.4", features = ["getrandom"] }
+argon2 = "0.6"
 openidconnect = "4.0.1"
 base64 = "0.22"
-chacha20poly1305 = "0.10"
-feed-rs = "2.3"
+chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
+feed-rs = "3.1"
 emojis = "0.9.0"
 icalendar = { version = "0.17.13", features = ["recurrence"] }
 futures-util = "0.3"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "avif-native", "rayon"] }
-quick-xml = { version = "0.38", features = ["serialize"] }
-primp = "=1.2.2"
+quick-xml = { version = "0.43", features = ["serialize"] }
+primp = { version = "2.0.3", default-features = false, features = ["cookies", "gzip", "deflate", "brotli", "zstd"] }
 regex = "1.12"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
-resvg = { version = "0.48.1", default-features = false }
+resvg = { version = "0.51.0", default-features = false }
 url = "2.5"
 nix = { version = "0.30", features = ["process", "signal"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+nix = { version = "0.30", features = ["inotify"] }
 
 [lints]
 workspace = true

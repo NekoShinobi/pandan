@@ -5,7 +5,7 @@
 **A self-hosted, terminal-inspired command center for the things you follow and do.**
 
 [![Version](https://img.shields.io/badge/version-0.1.0-8fd6a3?style=flat-square)](Cargo.toml)
-[![Rust](https://img.shields.io/badge/Rust-2024%20%7C%201.85%2B-1f2321?style=flat-square&logo=rust)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/Rust-2024%20%7C%201.94%2B-1f2321?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![Svelte](https://img.shields.io/badge/Svelte-5-ff3e00?style=flat-square&logo=svelte&logoColor=white)](https://svelte.dev/)
 [![SQLite](https://img.shields.io/badge/SQLite-persistent-21618c?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ed?style=flat-square&logo=docker&logoColor=white)](#docker-deployment)
@@ -374,7 +374,7 @@ Both production and development containers use this endpoint for their Docker he
 
 Host development requires:
 
-- Rust stable with the project's MSRV of 1.85, plus `rust-analyzer`, `rustfmt`, and Clippy;
+- Rust stable 1.94 or newer for the locked SQLx dependencies, plus `rust-analyzer`, `rustfmt`, and Clippy. The workspace declares Rust 1.89 for its own crates.
 - Bun 1.3.10 and Node.js (Node 24 is used by the development container);
 - [Just](https://just.systems/);
 - [Bacon](https://dystroy.org/bacon/) for Rust rebuild/restart behavior; and

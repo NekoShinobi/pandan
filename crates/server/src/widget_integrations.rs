@@ -2,7 +2,7 @@ use crate::CodingResponse;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use chacha20poly1305::{
     XChaCha20Poly1305, XNonce,
-    aead::{Aead, AeadCore, KeyInit, OsRng},
+    aead::{Aead, Generate, KeyInit},
 };
 use db::entities::{
     CodingProject, ContactAddress, ContactDraft, ContactImportantDate, ContactMethod,
@@ -1136,7 +1136,8 @@ impl WidgetIntegrationService {
             .cipher
             .as_ref()
             .ok_or_else(|| "server secret storage is not configured".to_owned())?;
-        let nonce = XChaCha20Poly1305::generate_nonce(&mut OsRng);
+        let nonce =
+            XNonce::try_generate().map_err(|_| "credential encryption failed".to_owned())?;
         let ciphertext = cipher
             .encrypt(&nonce, plaintext.as_bytes())
             .map_err(|_| "credential encryption failed".to_owned())?;
@@ -2153,13 +2154,7 @@ fn supported_favicon_content_type(value: &str) -> bool {
 
 fn rasterize_svg_icon(bytes: &[u8], max_bytes: usize) -> Result<Vec<u8>, String> {
     const ICON_SIZE: u32 = 128;
-    let mut options = resvg::usvg::Options::default();
-    options.resources_dir = None;
-    options.image_href_resolver = resvg::usvg::ImageHrefResolver {
-        resolve_data: Box::new(|_, _, _| None),
-        resolve_string: Box::new(|_, _| None),
-    };
-    let tree = resvg::usvg::Tree::from_data(bytes, &options)
+    let tree = crate::parse_untrusted_svg(bytes)
         .map_err(|_| "provider SVG icon was invalid".to_owned())?;
     let size = tree.size();
     let canvas = ICON_SIZE as f32;
@@ -2275,8 +2270,40 @@ fn html_attribute_case_insensitive<'a>(tag: &'a str, name: &str) -> Option<&'a s
     None
 }
 
+/// Keep RSS discussion links separate from article and episode URLs. Starting in
+/// feed-rs 3 these links also participate in ID generation for items without GUIDs.
+pub(crate) fn parse_syndication_feed(
+    bytes: &[u8],
+) -> feed_rs::parser::ParseFeedResult<feed_rs::model::Feed> {
+    let mut feed = feed_rs::parser::Builder::new()
+        .id_generator(
+            |links, title, uri| match links.iter().find(|link| link.target.is_none()) {
+                Some(link) => feed_rs::parser::generate_id_from_link_and_title(link, title),
+                None => feed_rs::parser::generate_id(&[], title, uri),
+            },
+        )
+        .build()
+        .parse(bytes)?;
+    for entry in &mut feed.entries {
+        entry.links.retain(|link| link.target.is_none());
+    }
+    Ok(feed)
+}
+
+/// Keep the UTC timestamps used for storage and ordering across RSS and podcasts.
+pub(crate) fn feed_entry_date(entry: &Entry) -> Option<chrono::DateTime<chrono::Utc>> {
+    let timestamp = entry
+        .published
+        .as_ref()
+        .or(entry.updated.as_ref())?
+        .timestamp();
+    // Jiff's fractional seconds are signed for instants before the Unix epoch.
+    let seconds = chrono::DateTime::from_timestamp_secs(timestamp.as_second())?;
+    Some(seconds + chrono::Duration::nanoseconds(i64::from(timestamp.subsec_nanosecond())))
+}
+
 fn parse_rss_feed_snapshot(bytes: &[u8]) -> Result<RssFeedSnapshot, String> {
-    let feed = feed_rs::parser::parse(bytes)
+    let feed = parse_syndication_feed(bytes)
         .map_err(|error| format!("feed could not be parsed: {error}"))?;
     let title = feed
         .title
@@ -2301,9 +2328,7 @@ fn parse_rss_feed_snapshot(bytes: &[u8]) -> Result<RssFeedSnapshot, String> {
             let xml_snippet = xml_align
                 .then(|| scanned_xml[index].clone())
                 .unwrap_or_default();
-            let published_at = entry
-                .published
-                .or(entry.updated)
+            let published_at = feed_entry_date(&entry)
                 .map_or_else(|| fetched_at.clone(), |date| date.to_rfc3339());
             let title = entry
                 .title
@@ -2517,7 +2542,7 @@ pub(crate) fn format_rss_xml_snippet(source: &str) -> String {
     reader.config_mut().trim_text(false);
     let mut buffer = Vec::new();
     let mut events = Vec::new();
-    let mut open_elements: Vec<(Vec<u8>, usize)> = Vec::new();
+    let mut open_elements = Vec::new();
     let mut mixed_elements = HashSet::new();
 
     loop {
@@ -2525,20 +2550,20 @@ pub(crate) fn format_rss_xml_snippet(source: &str) -> String {
             Ok(Event::Eof) if open_elements.is_empty() => break,
             Ok(Event::Eof) => return source.to_owned(),
             Ok(Event::Start(element)) => {
-                open_elements.push((element.name().as_ref().to_vec(), events.len()));
+                open_elements.push((element.name().as_ref().to_owned(), events.len()));
                 Event::Start(element.into_owned())
             }
             Ok(Event::End(element)) => {
                 let Some((start_name, _)) = open_elements.pop() else {
                     return source.to_owned();
                 };
-                if start_name.as_slice() != element.name().as_ref() {
+                if start_name != element.name().as_ref() {
                     return source.to_owned();
                 }
                 Event::End(element.into_owned())
             }
             Ok(Event::Text(text)) => {
-                if !text.as_ref().iter().all(|byte| byte.is_ascii_whitespace())
+                if !text.trim_ascii().is_empty()
                     && let Some((_, start_index)) = open_elements.last()
                 {
                     mixed_elements.insert(*start_index);
@@ -2592,9 +2617,7 @@ pub(crate) fn format_rss_xml_snippet(source: &str) -> String {
                 preserve_whitespace.pop();
                 wrote_event = true;
             }
-            Event::Text(text)
-                if text.as_ref().iter().all(|byte| byte.is_ascii_whitespace())
-                    && !parent_preserves => {}
+            Event::Text(text) if text.trim_ascii().is_empty() && !parent_preserves => {}
             event @ (Event::Empty(_)
             | Event::Comment(_)
             | Event::Decl(_)
@@ -2657,11 +2680,10 @@ fn scan_rss_entry_xml_snippets(bytes: &[u8], max_items: usize) -> Vec<String> {
                         break;
                     }
                 } else {
-                    let is_entry = {
-                        let name = element.name();
-                        is_rss_entry_element(name.as_ref())
-                    };
-                    if is_entry {
+                    let name = element.local_name();
+                    if name.as_ref().eq_ignore_ascii_case("item")
+                        || name.as_ref().eq_ignore_ascii_case("entry")
+                    {
                         let mut next = Writer::new(Vec::new());
                         if next
                             .write_event(Event::Start(element.into_owned()))
@@ -2709,14 +2731,9 @@ fn scan_rss_entry_xml_snippets(bytes: &[u8], max_items: usize) -> Vec<String> {
     snippets
 }
 
-fn is_rss_entry_element(name: &[u8]) -> bool {
-    let local_name = name.rsplit(|byte| *byte == b':').next().unwrap_or(name);
-    local_name.eq_ignore_ascii_case(b"item") || local_name.eq_ignore_ascii_case(b"entry")
-}
-
 /// Collects one RSS 2.0 `<comments>` destination per feed item in document order.
 ///
-/// `feed-rs` intentionally omits this RSS-only field, so it is scanned separately and aligned
+/// `feed-rs` drops comments that match the article URL, so scan the original field and align
 /// only when the scanner and parser agree on the entry count. Namespaced `slash:comments` values
 /// are comment counts and deliberately do not match the exact element name below.
 fn scan_rss_comments_urls(bytes: &[u8]) -> Vec<Option<String>> {
@@ -2731,35 +2748,27 @@ fn scan_rss_comments_urls(bytes: &[u8]) -> Vec<Option<String>> {
     loop {
         match reader.read_event_into(&mut buffer) {
             Ok(Event::Start(element)) => match element.name().as_ref() {
-                b"item" | b"entry" => {
+                "item" | "entry" => {
                     in_entry = true;
                     pending.clear();
                 }
-                b"comments" if in_entry => capturing = true,
+                "comments" if in_entry => capturing = true,
                 _ => {}
             },
             Ok(Event::Text(text)) if capturing => {
-                if let Ok(decoded) = text.decode()
-                    && let Ok(unescaped) = quick_xml::escape::unescape(&decoded)
-                {
-                    pending.push_str(&unescaped);
-                }
+                pending.push_str(&text);
             }
             Ok(Event::CData(text)) if capturing => {
-                if let Ok(decoded) = text.decode() {
+                pending.push_str(&text);
+            }
+            Ok(Event::GeneralRef(reference)) if capturing => {
+                let encoded = format!("&{};", reference.as_ref());
+                if let Ok(decoded) = quick_xml::escape::unescape(&encoded) {
                     pending.push_str(&decoded);
                 }
             }
-            Ok(Event::GeneralRef(reference)) if capturing => {
-                if let Ok(name) = std::str::from_utf8(reference.as_ref()) {
-                    let encoded = format!("&{name};");
-                    if let Ok(decoded) = quick_xml::escape::unescape(&encoded) {
-                        pending.push_str(&decoded);
-                    }
-                }
-            }
             Ok(Event::End(element)) => match element.name().as_ref() {
-                b"item" | b"entry" => {
+                "item" | "entry" => {
                     let value = pending.trim();
                     comments.push((!value.is_empty()).then(|| value.to_owned()));
                     in_entry = false;
@@ -2768,7 +2777,7 @@ fn scan_rss_comments_urls(bytes: &[u8]) -> Vec<Option<String>> {
                         break;
                     }
                 }
-                b"comments" => capturing = false,
+                "comments" => capturing = false,
                 _ => {}
             },
             Ok(Event::Eof) | Err(_) => break,
@@ -2788,25 +2797,17 @@ fn parse_carddav_response(source_id: &str, bytes: &[u8]) -> Result<Vec<ContactDr
     let mut contacts = Vec::new();
     loop {
         match reader.read_event_into(&mut buffer) {
-            Ok(Event::Start(element)) if element.local_name().as_ref() == b"address-data" => {
+            Ok(Event::Start(element)) if element.local_name().as_ref() == "address-data" => {
                 in_address_data = true;
                 address_data.clear();
             }
             Ok(Event::Text(text)) if in_address_data => {
-                address_data.push_str(
-                    &text
-                        .xml_content()
-                        .map_err(|_| "CardDAV response contains invalid text".to_owned())?,
-                );
+                address_data.push_str(&text.xml11_content());
             }
             Ok(Event::CData(text)) if in_address_data => {
-                address_data.push_str(
-                    &text
-                        .xml_content()
-                        .map_err(|_| "CardDAV response contains invalid text".to_owned())?,
-                );
+                address_data.push_str(&text.xml11_content());
             }
-            Ok(Event::End(element)) if element.local_name().as_ref() == b"address-data" => {
+            Ok(Event::End(element)) if element.local_name().as_ref() == "address-data" => {
                 in_address_data = false;
                 if let Some(contact) = parse_vcard(source_id, &address_data) {
                     contacts.push(contact);
@@ -5012,6 +5013,59 @@ mod tests {
 
         assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
         assert!(png.len() <= 256 * 1024);
+        assert!(rasterize_svg_icon(svg, png.len() - 1).is_err());
+    }
+
+    #[test]
+    fn svg_icons_and_branding_ignore_image_references() {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let address = listener.local_addr().unwrap();
+        let path = std::env::temp_dir().join(format!("{}.svg", uuid::Uuid::new_v4()));
+        let external = r#"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">
+            <rect width="8" height="8" fill="red"/>
+        </svg>"#;
+        std::fs::write(&path, external).unwrap();
+        #[cfg(target_os = "linux")]
+        let watcher = {
+            use nix::sys::inotify::{AddWatchFlags, InitFlags, Inotify};
+            let watcher = Inotify::init(InitFlags::IN_NONBLOCK).unwrap();
+            watcher.add_watch(&path, AddWatchFlags::IN_OPEN).unwrap();
+            watcher
+        };
+
+        // A bare path catches usvg's default file resolver, which ignores file: URLs.
+        let file_url = Url::from_file_path(&path).unwrap();
+        let path_string = path.display();
+        let data = STANDARD.encode(external);
+        let svg = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 8 8">
+                <rect width="4" height="8" fill="blue"/>
+                <image width="8" height="8" href="http://{address}/image.svg"/>
+                <image width="8" height="8" xlink:href="https://{address}/image.svg"/>
+                <image width="8" height="8" href="{file_url}"/>
+                <image width="8" height="8" xlink:href="{path_string}"/>
+                <image width="8" height="8" href="data:image/svg+xml;base64,{data}"/>
+            </svg>"#
+        );
+        let icon = rasterize_svg_icon(svg.as_bytes(), 256 * 1024);
+        let brand = crate::rasterize_brand_svg(svg.as_bytes(), 128, 256 * 1024);
+        #[cfg(target_os = "linux")]
+        let events = watcher.read_events();
+        std::fs::remove_file(path).unwrap();
+
+        #[cfg(target_os = "linux")]
+        assert!(matches!(events, Err(nix::errno::Errno::EAGAIN)));
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+        for png in [icon.unwrap(), brand.unwrap()] {
+            let image = resvg::tiny_skia::Pixmap::decode_png(&png).unwrap();
+            assert_eq!((image.width(), image.height()), (128, 128));
+            assert_eq!(image.pixel(32, 64).unwrap().blue(), 255);
+            assert_eq!(image.pixel(96, 64).unwrap().alpha(), 0);
+        }
     }
 
     #[tokio::test]
@@ -5047,6 +5101,15 @@ mod tests {
     }
 
     #[test]
+    fn decrypts_secrets_from_chacha20poly1305_0_10() {
+        // Generated by encrypt_secret with chacha20poly1305 0.10.1.
+        let legacy = "x4M+to9li97q6o2zjEja38en3jY+qdV1L62llwYS5ZuN+DwWwdfs67NjbOMEgCNju8Z+nj8=";
+        let key = STANDARD.encode([7_u8; 32]);
+        let service = WidgetIntegrationService::new(Some(&key)).expect("cipher initializes");
+        assert_eq!(service.decrypt_secret(legacy).unwrap(), "private-token");
+    }
+
+    #[test]
     fn widget_secrets_round_trip_without_plaintext_storage() {
         let key = STANDARD.encode([7_u8; 32]);
         let service = WidgetIntegrationService::new(Some(&key)).expect("cipher initializes");
@@ -5055,6 +5118,11 @@ mod tests {
             .expect("secret encrypts");
 
         assert!(!ciphertext.contains("private-token"));
+        let packed = STANDARD.decode(&ciphertext).expect("base64 credential");
+        assert_eq!(packed.len(), 24 + "private-token".len() + 16);
+        let second = service.encrypt_secret("private-token").unwrap();
+        let second = STANDARD.decode(second).expect("base64 credential");
+        assert_ne!(&packed[..24], &second[..24]);
         assert_eq!(
             service
                 .decrypt_secret(&ciphertext)
@@ -5513,17 +5581,11 @@ mod tests {
         assert_eq!(format_rss_xml_snippet(invalid), invalid);
     }
 
-    #[tokio::test]
-    async fn rss_fetch_revalidates_and_follows_relative_redirects() {
-        use tokio::{
-            io::{AsyncReadExt, AsyncWriteExt},
-            net::TcpListener,
-        };
-
+    async fn rss_test_listener() -> (SqlitePool, tokio::net::TcpListener) {
         let pool = db::connect("sqlite::memory:")
             .await
             .expect("test database connects");
-        let listener = TcpListener::bind(("127.0.0.1", 0))
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0))
             .await
             .expect("test server binds");
         let address = listener.local_addr().expect("test address resolves");
@@ -5539,6 +5601,53 @@ mod tests {
         .execute(&pool)
         .await
         .expect("RSS test allow rule inserts");
+        (pool, listener)
+    }
+
+    #[tokio::test]
+    async fn reddit_browser_uses_firefox_and_returns_redirects_without_following_them() {
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+        let (pool, listener) = rss_test_listener().await;
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        let service = WidgetIntegrationService::for_tests(pool).unwrap();
+        let (client, url) = service.reddit_client_for(&url).await.unwrap();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut lines = BufReader::new(&mut socket).lines();
+            let mut firefox = false;
+            while let Some(line) = lines.next_line().await.unwrap() {
+                if line.is_empty() {
+                    break;
+                }
+                if line.to_ascii_lowercase().starts_with("user-agent:") {
+                    firefox = line.contains("Firefox/") && line.contains("Linux");
+                }
+            }
+            assert!(firefox);
+            socket
+                .write_all(
+                    b"HTTP/1.1 302 Found\r\nLocation: /other\r\nSet-Cookie: loid=example; Path=/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                )
+                .await
+                .unwrap();
+        });
+
+        let response = client.get(url.clone()).send().await.unwrap();
+        server.await.unwrap();
+        assert_eq!(response.status(), primp::StatusCode::FOUND);
+        assert_eq!(client.get_cookies(&url).unwrap(), "loid=example");
+        let loid = reddit_loid_from_headers(response.headers()).unwrap();
+        service.store_reddit_loid(loid).await;
+        assert_eq!(service.reddit_loid_cookie().await.unwrap(), "example");
+    }
+
+    #[tokio::test]
+    async fn rss_fetch_revalidates_and_follows_relative_redirects() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let (pool, listener) = rss_test_listener().await;
+        let address = listener.local_addr().unwrap();
 
         let server = tokio::spawn(async move {
             for redirected in [false, true] {
@@ -5660,6 +5769,51 @@ mod tests {
 
         assert_eq!(content_type, "image/png");
         assert_eq!(image, [0x89_u8, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]);
+    }
+
+    #[test]
+    fn feed_dates_preserve_offsets_precision_and_fallbacks() {
+        let xml = br#"<feed xmlns="http://www.w3.org/2005/Atom">
+            <title>Dates</title><id>dates</id>
+            <entry><id>published</id><title>Published</title>
+              <published>2026-08-20T01:15:00.123456789+05:30</published>
+              <updated>2026-08-21T12:00:00Z</updated></entry>
+            <entry><id>updated</id><title>Updated</title>
+              <published>invalid</published><updated>1969-12-31T16:59:59.750-07:00</updated></entry>
+            <entry><id>missing</id><title>Missing</title></entry>
+            <entry><id>invalid</id><title>Invalid</title><updated>bad date</updated></entry>
+          </feed>"#;
+        let before = chrono::Utc::now();
+        let items = parse_rss_feed_snapshot(xml).unwrap().items;
+        assert_eq!(items.len(), 4);
+        assert_eq!(items[0].published_at, "2026-08-19T19:45:00.123456789+00:00");
+        assert_eq!(items[1].published_at, "1969-12-31T23:59:59.750+00:00");
+        assert_eq!(items[2].published_at, items[3].published_at);
+        let fallback = items[2]
+            .published_at
+            .parse::<chrono::DateTime<chrono::Utc>>()
+            .unwrap();
+        assert!((before..=chrono::Utc::now()).contains(&fallback));
+    }
+
+    #[test]
+    fn rss_comments_before_the_link_do_not_change_generated_ids() {
+        let parse = |comments: &str| {
+            let xml = format!(
+                r#"<rss version="2.0"><channel><title>News</title>
+              <item><title>Story</title>{comments}<link>https://example.com/story</link></item>
+            </channel></rss>"#
+            );
+            parse_rss_feed_snapshot(xml.as_bytes())
+                .unwrap()
+                .items
+                .remove(0)
+        };
+        let article = parse("");
+        let discussed = parse("<comments>https://example.com/discuss</comments>");
+        assert_eq!(discussed.external_id, article.external_id);
+        assert_eq!(discussed.url, "https://example.com/story");
+        assert_eq!(discussed.comments_url, "https://example.com/discuss");
     }
 
     #[test]

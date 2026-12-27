@@ -268,7 +268,7 @@ This file is the source of truth for AI-assisted changes. Keep the public `READM
 
 ## Backend and database conventions
 
-- Rust workspace edition is 2024 with MSRV 1.85.
+- Rust workspace edition is 2024 with declared MSRV 1.89. The locked SQLx 0.9 dependencies require Rust 1.94 or newer to build the workspace.
 - Keep reusable SQL in `crates/db/src/queries.rs` and API orchestration in `crates/server/src/lib.rs` or a focused server module.
 - Use `thiserror` for typed server error boundaries, `miette` for fatal startup diagnostics,
   and `tracing` for operator-facing logs. Keep internal causes out of HTTP response bodies.

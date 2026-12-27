@@ -14,6 +14,7 @@
 
 use super::AppState;
 use super::network_policy::{NetworkAccessScope, NetworkPolicy};
+use super::widget_integrations::{feed_entry_date, parse_syndication_feed};
 use actix_web::web;
 use chrono::{Duration as ChronoDuration, Utc};
 use db::entities::{
@@ -179,7 +180,11 @@ impl PodcastMedia {
             .get_following_redirects(source, PodcastClientKind::Feed)
             .await?;
         let bytes = read_bounded(response, MAX_FEED_BYTES).await?;
-        let feed = feed_rs::parser::parse(&bytes[..])
+        Self::parse_feed(&bytes)
+    }
+
+    fn parse_feed(bytes: &[u8]) -> Result<(PodcastFeedPreview, Vec<PodcastEpisodeDraft>), String> {
+        let feed = parse_syndication_feed(bytes)
             .map_err(|error| format!("podcast feed could not be parsed: {error}"))?;
 
         let title = feed
@@ -198,10 +203,11 @@ impl PodcastMedia {
                 2000,
             ),
             author: truncate(
-                &feed
-                    .authors
+                feed.authors
                     .first()
-                    .map_or_else(String::new, |person| person.name.trim().to_owned()),
+                    .and_then(|person| person.name.as_deref())
+                    .unwrap_or_default()
+                    .trim(),
                 200,
             ),
             site_url: feed
@@ -220,7 +226,7 @@ impl PodcastMedia {
         // `feed-rs` only understands the HH:MM:SS and plain-seconds forms of
         // itunes:duration; it reads the common MM:SS form as its leading number, turning
         // a 36:12 episode into 36 seconds. Recover the real value from the same bytes.
-        let durations = scan_itunes_durations(&bytes);
+        let durations = scan_itunes_durations(bytes);
         let aligned = durations.len() == feed.entries.len();
         let episodes = feed
             .entries
@@ -535,32 +541,27 @@ fn scan_itunes_durations(bytes: &[u8]) -> Vec<Option<i64>> {
     loop {
         match reader.read_event_into(&mut buffer) {
             Ok(Event::Start(element)) => match element.name().as_ref() {
-                b"item" | b"entry" => {
+                "item" | "entry" => {
                     in_item = true;
                     pending = None;
                 }
-                b"itunes:duration" if in_item => capturing = true,
+                "itunes:duration" if in_item => capturing = true,
                 _ => {}
             },
             Ok(Event::Text(text)) if capturing => {
-                pending = text
-                    .decode()
-                    .ok()
-                    .and_then(|value| parse_itunes_duration(value.as_ref()));
+                pending = parse_itunes_duration(&text);
                 capturing = false;
             }
             Ok(Event::CData(text)) if capturing => {
-                pending = std::str::from_utf8(&text)
-                    .ok()
-                    .and_then(parse_itunes_duration);
+                pending = parse_itunes_duration(&text);
                 capturing = false;
             }
             Ok(Event::End(element)) => match element.name().as_ref() {
-                b"item" | b"entry" => {
+                "item" | "entry" => {
                     durations.push(pending.take());
                     in_item = false;
                 }
-                b"itunes:duration" => capturing = false,
+                "itunes:duration" => capturing = false,
                 _ => {}
             },
             Ok(Event::Eof) | Err(_) => break,
@@ -645,11 +646,7 @@ fn episode_draft(entry: &feed_rs::model::Entry) -> Option<PodcastEpisodeDraft> {
             .duration
             .or(object.duration)
             .and_then(|duration| i64::try_from(duration.as_secs()).ok()),
-        published_at: entry
-            .published
-            .or(entry.updated)
-            .unwrap_or_else(Utc::now)
-            .to_rfc3339(),
+        published_at: feed_entry_date(entry).unwrap_or_else(Utc::now).to_rfc3339(),
     })
 }
 
@@ -1202,6 +1199,33 @@ mod tests {
     }
 
     #[test]
+    fn feed_dates_for_episodes_use_utc_or_index_time() {
+        let xml = br#"<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+          <channel><title>Dates</title>
+            <item><guid>dated</guid><pubDate>Wed, 19 Aug 2026 23:30:00 -0400</pubDate>
+              <itunes:duration>36:12</itunes:duration>
+              <enclosure url="https://example.com/one.mp3" type="audio/mpeg" length="123"/></item>
+            <item><guid>missing</guid>
+              <enclosure url="https://example.com/two.mp3" type="audio/mpeg" length="456"/></item>
+            <item><guid>invalid</guid><pubDate>invalid</pubDate>
+              <enclosure url="https://example.com/three.mp3" type="audio/mpeg" length="789"/></item>
+          </channel></rss>"#;
+        let before = Utc::now();
+        let (_, episodes) = PodcastMedia::parse_feed(xml).unwrap();
+        assert_eq!(episodes.len(), 3);
+        assert_eq!(episodes[0].guid, "dated");
+        assert_eq!(episodes[0].duration_seconds, Some(2172));
+        assert_eq!(episodes[0].published_at, "2026-08-20T03:30:00+00:00");
+        for episode in &episodes[1..] {
+            let fallback = episode
+                .published_at
+                .parse::<chrono::DateTime<Utc>>()
+                .unwrap();
+            assert!((before..=Utc::now()).contains(&fallback));
+        }
+    }
+
+    #[test]
     fn item_durations_are_scanned_in_document_order() {
         let feed = br#"<?xml version="1.0"?>
             <rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
@@ -1209,7 +1233,7 @@ mod tests {
                 <itunes:duration>99:99</itunes:duration>
                 <item><title>One</title><itunes:duration>02:45</itunes:duration></item>
                 <item><title>Two</title></item>
-                <item><title>Three</title><itunes:duration>01:06:41</itunes:duration></item>
+                <item><title>Three</title><itunes:duration><![CDATA[01:06:41]]></itunes:duration></item>
               </channel>
             </rss>"#;
         assert_eq!(
