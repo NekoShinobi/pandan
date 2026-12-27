@@ -333,7 +333,7 @@ large amount of pixel data.
 - The supplied production Compose configuration runs the container as an unprivileged user with a read-only root filesystem, a temporary `/tmp`, all Linux capabilities dropped, and `no-new-privileges` enabled.
 
 The production image supports Linux `amd64` and `arm64`. It verifies architecture-specific yt-dlp
-2026.08.19 and Deno 2.9.6 release checksums at build time, pins Debian FFmpeg 7.1.5, disables tool
+2026.12.12 and Deno 2.9.10 release checksums at build time, pins Debian FFmpeg 7.1.6, disables tool
 self-updates and remote components, and keeps the current unprivileged/read-only posture. See
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the media-tool distribution notices.
 
@@ -375,7 +375,7 @@ Both production and development containers use this endpoint for their Docker he
 Host development requires:
 
 - Rust stable 1.94 or newer for the locked SQLx dependencies, plus `rust-analyzer`, `rustfmt`, and Clippy. The workspace declares Rust 1.89 for its own crates.
-- Bun 1.3.10 and Node.js (Node 26 is used by the development container);
+- Bun 1.5.0 and Node.js (Node 26 is used by the development container);
 - [Just](https://just.systems/);
 - [Bacon](https://dystroy.org/bacon/) for Rust rebuild/restart behavior; and
 - libdav1d 1.3.0 or newer with its development headers (`libdav1d-dev` on Debian/Ubuntu), which the

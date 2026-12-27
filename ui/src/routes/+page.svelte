@@ -3207,7 +3207,7 @@
           cellHeight: 76,
           margin: 8,
           animate: true,
-          float: false,
+          mode: "top",
           disableDrag: true,
           disableResize: true,
           handle: ".widget-drag-surface",

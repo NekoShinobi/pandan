@@ -6,8 +6,8 @@ FROM rust:1-slim-trixie
 ARG DEV_UID=1000
 ARG DEV_GID=1000
 ARG TARGETARCH
-ARG YT_DLP_VERSION=2026.08.19
-ARG DENO_VERSION=2.9.6
+ARG YT_DLP_VERSION=2026.12.12
+ARG DENO_VERSION=2.9.10
 
 ENV DEV_UID=${DEV_UID} \
     DEV_GID=${DEV_GID} \
@@ -21,19 +21,19 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-      ca-certificates curl ffmpeg=7:7.1.5-0+deb13u1 gosu libdav1d-dev pkg-config unzip \
+      ca-certificates curl ffmpeg=7:7.1.6-0+deb13u1 gosu libdav1d-dev pkg-config unzip \
     && rm -rf /var/lib/apt/lists/* \
     && case "${TARGETARCH}" in \
         amd64) \
           YT_DLP_ASSET=yt-dlp_linux; \
-          YT_DLP_SHA256=58162f9bfdc27458ea47bfcb311cf47028f17d8154a8bf7d689861d46399230a; \
+          YT_DLP_SHA256=57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a; \
           DENO_ASSET=deno-x86_64-unknown-linux-gnu.zip; \
-          DENO_SHA256=394f07f4da2bebe6ce6f1e7ce0fa16429b29b08c35e3fac3fe25972676dff4b2 ;; \
+          DENO_SHA256=8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63 ;; \
         arm64) \
           YT_DLP_ASSET=yt-dlp_linux_aarch64; \
-          YT_DLP_SHA256=b16e4dab368a816cd05d477d698a605a6ae87ccee1c8ffd38fa21d7254141fcc; \
+          YT_DLP_SHA256=13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a; \
           DENO_ASSET=deno-aarch64-unknown-linux-gnu.zip; \
-          DENO_SHA256=9a46afc6c392c7cd2ff71a31558935545b46408d0e87f7a86908c712721c046e ;; \
+          DENO_SHA256=1bd35139f9c0834e9b79d251584109cbe645954262f6378de313dae527d98e2c ;; \
         *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
       esac \
     && curl --fail --location --silent --show-error \
