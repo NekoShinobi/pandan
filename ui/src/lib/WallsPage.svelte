@@ -9,8 +9,8 @@
   import Wallpaper from "lucide-svelte/icons/wallpaper";
   import X from "lucide-svelte/icons/x";
   import { onDestroy } from "svelte";
-  import { createViewSwap } from "$lib/viewSwap.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import { createViewSwap } from "#lib/viewSwap.svelte.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     applyWall,
     approveWall,
@@ -26,7 +26,7 @@
     type Wall,
     type WallSelections,
     type WallSlot,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type WallsView = "collection" | "mine" | "review";
 

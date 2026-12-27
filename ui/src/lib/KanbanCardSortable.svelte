@@ -5,8 +5,8 @@
   import MessageSquare from "lucide-svelte/icons/message-square";
   import Paperclip from "lucide-svelte/icons/paperclip";
   import Pilcrow from "lucide-svelte/icons/pilcrow";
-  import type { KanbanCard } from "$lib/api";
-  import { kanbanLabelColorCss } from "$lib/kanbanLabelColor";
+  import type { KanbanCard } from "#lib/api.js";
+  import { kanbanLabelColorCss } from "#lib/kanbanLabelColor.js";
 
   const CARD_GROUP_PREFIX = "kanban-cards:";
 

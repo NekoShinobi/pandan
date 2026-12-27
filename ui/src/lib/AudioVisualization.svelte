@@ -1,15 +1,15 @@
 <script lang="ts">
   import { prefersReducedMotion } from "svelte/motion";
-  import { audioVisualizationNeedsStereo } from "$lib/audioVisualizationCatalog";
-  import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+  import { audioVisualizationNeedsStereo } from "#lib/audioVisualizationCatalog.js";
+  import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
   import {
     createVisualizationState,
     renderVisualization,
-  } from "$lib/audio-visualization/render";
+  } from "#lib/audio-visualization/render.js";
   import {
     audioVisualizationPaletteColors,
     podcastPlayer,
-  } from "$lib/podcastPlayer.svelte";
+  } from "#lib/podcastPlayer.svelte.js";
 
   let {
     mode,

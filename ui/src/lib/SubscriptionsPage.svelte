@@ -7,14 +7,14 @@
   import Trash2 from "lucide-svelte/icons/trash-2";
   import X from "lucide-svelte/icons/x";
   import { onMount, tick } from "svelte";
-  import PandanDatePicker from "$lib/components/PandanDatePicker.svelte";
-  import { motionPopover } from "$lib/motion.svelte";
+  import PandanDatePicker from "#lib/components/PandanDatePicker.svelte";
+  import { motionPopover } from "#lib/motion.svelte.js";
   import {
     annualPaymentOccurrences,
     nextPaymentDateKey,
     paymentFrequency,
-  } from "$lib/paymentSchedule";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  } from "#lib/paymentSchedule.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     createPaymentSubscription,
     deletePaymentSubscription,
@@ -23,7 +23,7 @@
     type PaymentFrequencyUnit,
     type PaymentSubscription,
     type PaymentSubscriptionInput,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const frequencyPresets = [
     { label: "Daily", interval: 1, unit: "day" },

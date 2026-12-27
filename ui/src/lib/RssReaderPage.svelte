@@ -15,7 +15,7 @@
   import X from "lucide-svelte/icons/x";
   import { onMount, tick } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     createRssSubscription,
     deleteRssSubscription,
@@ -31,7 +31,7 @@
     type RssReaderResponse,
     type RssRetentionMode,
     type RssSubscription,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type FeedSourceKind = "feed" | "reddit";
   type RssView = "inbox" | "current" | "read-later";

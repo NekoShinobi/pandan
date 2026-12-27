@@ -1,6 +1,6 @@
 import { animate } from "motion";
 import { tick } from "svelte";
-import { MOTION_EASE, motionPause } from "$lib/motion.svelte";
+import { MOTION_EASE, motionPause } from "#lib/motion.svelte.js";
 
 export type ViewSwapPhase = "leaving" | "entering";
 export type ViewSwapDirection = "forward" | "backward";

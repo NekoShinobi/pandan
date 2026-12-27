@@ -12,7 +12,7 @@
     type HexColor,
     type HslColor,
     type RgbColor,
-  } from "$lib/color";
+  } from "#lib/color.js";
 
   type ColorModel = "hsl" | "rgb";
 

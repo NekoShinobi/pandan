@@ -13,7 +13,7 @@
     type JellyfinConfig,
     type JellyfinQuickConnect,
     type JellyfinStatus,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let { mode }: { mode: "admin" | "account" } = $props();
 

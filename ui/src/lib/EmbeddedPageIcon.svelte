@@ -27,7 +27,7 @@
   import Terminal from "lucide-svelte/icons/terminal";
   import Video from "lucide-svelte/icons/video";
   import Wrench from "lucide-svelte/icons/wrench";
-  import type { EmbeddedPageIconKind } from "$lib/api";
+  import type { EmbeddedPageIconKind } from "#lib/api.js";
 
   const lucideIcons: Record<string, typeof PanelTop> = {
     bell: Bell,

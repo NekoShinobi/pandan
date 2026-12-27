@@ -428,7 +428,7 @@ A host production build places the binary at `target/release/pandan` and the sta
 
 ```text
 Browser
-  └─ SvelteKit 5 static application (Tailwind CSS 4, GridStack)
+  └─ SvelteKit 3 static application (Tailwind CSS 4, GridStack)
        └─ /api
             └─ Actix Web server
                  ├─ authentication and account-scoped application logic
@@ -440,7 +440,7 @@ The production image builds both applications and serves the static Svelte outpu
 
 - `crates/server/` — HTTP server, authentication, uploads, integrations, and static UI serving;
 - `crates/db/` — SQLite entities, queries, migrations, and connection lifecycle;
-- `ui/` — SvelteKit 5 static frontend; and
+- `ui/` — SvelteKit 3 static frontend; and
 - `data/english-revised-version.json` — packaged daily-verse source.
 
 See [SCHEMA.md](SCHEMA.md) for the database contract and [AGENTS.md](AGENTS.md) for contributor and AI-assisted implementation rules.

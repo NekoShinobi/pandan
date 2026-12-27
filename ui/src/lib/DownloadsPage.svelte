@@ -31,9 +31,9 @@
     type YoutubeDownloadJob,
     type YoutubeDownloadMediaKind,
     type YoutubeDownloadOverview,
-  } from "$lib/api";
-  import { podcastPlayer } from "$lib/podcastPlayer.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  } from "#lib/api.js";
+  import { podcastPlayer } from "#lib/podcastPlayer.svelte.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
 
   type DownloadsView = "new" | "queue" | "library" | "policy";
   type ComposerMode = "single" | "batch";

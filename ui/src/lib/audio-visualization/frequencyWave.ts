@@ -1,4 +1,4 @@
-import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
 import {
   frequencyValue,
   mainBounds,
@@ -7,7 +7,7 @@ import {
   waveformValue,
   type VisualizationFrame,
   type VisualizationState,
-} from "$lib/audio-visualization/core";
+} from "#lib/audio-visualization/core.js";
 
 const FREQUENCY_MODES = new Set<AudioVisualizationMode>([
   "spectrum",

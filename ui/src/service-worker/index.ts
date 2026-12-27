@@ -1,17 +1,24 @@
 /// <reference no-default-lib="true" />
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
-/// <reference types="@sveltejs/kit" />
 
-import { base, build, files, version } from "$service-worker";
+import { version } from "$app/env";
+import { assets, immutable } from "$app/manifest";
+import { asset, resolve } from "$app/paths";
+import { self as worker } from "$app/service-worker";
 
-const worker = globalThis.self as unknown as ServiceWorkerGlobalScope;
 const CACHE_PREFIX = "pandan-shell-";
 const CACHE = `${CACHE_PREFIX}${version}`;
-const OFFLINE_PAGE = `${base}/offline.html`;
-const API_PREFIX = `${base}/api/`;
-const STATIC_ASSETS = files.filter((path) => !path.endsWith("/og-card.png"));
-const PRECACHE = [...new Set([...build, ...STATIC_ASSETS, OFFLINE_PAGE])];
+const APP_ROOT = resolve("/");
+const OFFLINE_PAGE = asset("offline.html");
+const API_PREFIX = `${APP_ROOT}api/`;
+// Manifest paths are relative to the base path; the worker matches absolute
+// pathnames, so resolve them first.
+const BUILD_FILES = immutable.map((file) => `${APP_ROOT}${file.path}`);
+const STATIC_ASSETS = assets
+  .filter((file) => file.path !== "og-card.png")
+  .map((file) => asset(file.path));
+const PRECACHE = [...new Set([...BUILD_FILES, ...STATIC_ASSETS, OFFLINE_PAGE])];
 const PRECACHE_PATHS = new Set(
   PRECACHE.map((path) => new URL(path, worker.location.origin).pathname),
 );
@@ -57,7 +64,7 @@ worker.addEventListener("notificationclick", (event) => {
         type: "window",
         includeUncontrolled: true,
       });
-      const appUrl = new URL(`${base}/`, worker.location.origin);
+      const appUrl = new URL(APP_ROOT, worker.location.origin);
       const candidates = clients.filter((client) => {
         const url = new URL(client.url);
         return url.origin === appUrl.origin && url.pathname === appUrl.pathname;

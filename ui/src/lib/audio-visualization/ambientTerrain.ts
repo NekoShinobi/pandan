@@ -1,4 +1,4 @@
-import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
 import {
   deterministic,
   energy,
@@ -9,7 +9,7 @@ import {
   radialGradient,
   type VisualizationFrame,
   type VisualizationState,
-} from "$lib/audio-visualization/core";
+} from "#lib/audio-visualization/core.js";
 
 const AMBIENT_MODES = new Set<AudioVisualizationMode>([
   "aurora-bands",

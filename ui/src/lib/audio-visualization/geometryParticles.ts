@@ -1,4 +1,4 @@
-import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
 import {
   deterministic,
   energy,
@@ -10,7 +10,7 @@ import {
   type VisualParticle,
   type VisualizationFrame,
   type VisualizationState,
-} from "$lib/audio-visualization/core";
+} from "#lib/audio-visualization/core.js";
 
 const GEOMETRY_MODES = new Set<AudioVisualizationMode>([
   "orbit",

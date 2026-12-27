@@ -7,7 +7,7 @@
     updateOllamaSettings,
     type OllamaModel,
     type OllamaSettings as OllamaSettingsRecord,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let settings = $state<OllamaSettingsRecord | null>(null);
   let enabled = $state(false);

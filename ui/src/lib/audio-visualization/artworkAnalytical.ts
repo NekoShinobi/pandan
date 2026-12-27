@@ -1,4 +1,4 @@
-import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
 import {
   drawArtworkCover,
   energy,
@@ -13,7 +13,7 @@ import {
   waveformValue,
   type VisualizationFrame,
   type VisualizationState,
-} from "$lib/audio-visualization/core";
+} from "#lib/audio-visualization/core.js";
 
 const ARTWORK_MODES = new Set<AudioVisualizationMode>([
   "artwork-displacement",

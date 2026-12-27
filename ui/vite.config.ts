@@ -1,4 +1,6 @@
+import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
@@ -7,7 +9,14 @@ export default defineConfig(() => {
   const apiTarget = process.env.API_URL ?? `http://localhost:${port}`;
 
   return {
-    plugins: [tailwindcss(), sveltekit()],
+    plugins: [
+      tailwindcss(),
+      sveltekit({
+        preprocess: vitePreprocess(),
+        // The Rust server renders `200.html` for every client-side route.
+        adapter: adapter({ fallback: "200.html" }),
+      }),
+    ],
     build: {
       rolldownOptions: {
         output: {

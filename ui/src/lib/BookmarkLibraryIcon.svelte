@@ -29,7 +29,7 @@
   import {
     bookmarkLibraryIconUrl,
     type BookmarkLibraryItem,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const lucideIcons: Record<string, typeof Bookmark> = {
     bell: Bell,

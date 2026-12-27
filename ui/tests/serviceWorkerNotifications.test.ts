@@ -5,13 +5,24 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
 // Exercise the real worker handler without registering a worker or changing caches.
-const source = readFileSync(
-  new URL("../src/service-worker.ts", import.meta.url),
+// SvelteKit supplies these modules only while bundling the worker.
+const stubs: Record<string, string> = {
+  'import { version } from "$app/env";': 'const version = "test";',
+  'import { assets, immutable } from "$app/manifest";':
+    "const assets = [], immutable = [];",
+  'import { asset, resolve } from "$app/paths";':
+    'const asset = (path) => `/${path}`, resolve = (path) => (path.startsWith("/") ? path : `/${path}`);',
+  'import { self as worker } from "$app/service-worker";':
+    "const worker = self;",
+};
+let source = readFileSync(
+  new URL("../src/service-worker/index.ts", import.meta.url),
   "utf8",
-).replace(
-  'import { base, build, files, version } from "$service-worker";',
-  'const base = "", build = [], files = [], version = "test";',
 );
+for (const [statement, stub] of Object.entries(stubs)) {
+  assert.ok(source.includes(statement), `worker no longer has: ${statement}`);
+  source = source.replace(statement, stub);
+}
 const compiled = ts.transpileModule(source, {
   compilerOptions: {
     target: ts.ScriptTarget.ESNext,

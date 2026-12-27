@@ -2,14 +2,14 @@
   import AudioLines from "lucide-svelte/icons/audio-lines";
   import Check from "lucide-svelte/icons/check";
   import RotateCcw from "lucide-svelte/icons/rotate-ccw";
-  import PandanColorPicker from "$lib/components/PandanColorPicker.svelte";
+  import PandanColorPicker from "#lib/components/PandanColorPicker.svelte";
   import {
     AUDIO_VISUALIZATION_GROUPS,
     AUDIO_VISUALIZATION_STYLES,
     findAudioVisualizationStyle,
     type AudioVisualizationMode,
-  } from "$lib/audioVisualizationCatalog";
-  import { motionPopover } from "$lib/motion.svelte";
+  } from "#lib/audioVisualizationCatalog.js";
+  import { motionPopover } from "#lib/motion.svelte.js";
   import {
     audioVisualizationPaletteColors,
     MAX_VISUALIZATION_BRIGHTNESS,
@@ -21,11 +21,11 @@
     MIN_VISUALIZATION_INTENSITY,
     MIN_VISUALIZATION_VISIBILITY,
     podcastPlayer,
-  } from "$lib/podcastPlayer.svelte";
+  } from "#lib/podcastPlayer.svelte.js";
   import type {
     AudioVisualizationPalette,
     AudioVisualizationResponse,
-  } from "$lib/podcastPlayer.svelte";
+  } from "#lib/podcastPlayer.svelte.js";
 
   const paletteOptions: Array<{
     palette: AudioVisualizationPalette;

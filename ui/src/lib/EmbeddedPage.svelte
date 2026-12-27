@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { EmbeddedPage } from "$lib/api";
+  import type { EmbeddedPage } from "#lib/api.js";
 
   let {
     page,

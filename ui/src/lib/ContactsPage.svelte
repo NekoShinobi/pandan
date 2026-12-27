@@ -18,9 +18,9 @@
   import X from "lucide-svelte/icons/x";
   import { onMount, tick } from "svelte";
   import { SvelteMap, SvelteSet } from "svelte/reactivity";
-  import AnimatedList from "$lib/components/AnimatedList.svelte";
-  import PandanDatePicker from "$lib/components/PandanDatePicker.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import AnimatedList from "#lib/components/AnimatedList.svelte";
+  import PandanDatePicker from "#lib/components/PandanDatePicker.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     createContact,
     createContactDavSource,
@@ -37,7 +37,7 @@
     type ContactDavSource,
     type ContactInput,
     type ContactsResponse,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type ContactFilter = "active" | "favorites" | "archived";
   type ContactSort = "name" | "updated" | "newest" | "company" | "birthday";

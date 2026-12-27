@@ -1,21 +1,21 @@
-import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
-import { renderAmbientOrTerrain } from "$lib/audio-visualization/ambientTerrain";
-import { renderArtworkOrAnalytical } from "$lib/audio-visualization/artworkAnalytical";
+import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
+import { renderAmbientOrTerrain } from "#lib/audio-visualization/ambientTerrain.js";
+import { renderArtworkOrAnalytical } from "#lib/audio-visualization/artworkAnalytical.js";
 import {
   resetVisualizationState,
   updateVisualizationState,
   type VisualizationFrame,
   type VisualizationState,
-} from "$lib/audio-visualization/core";
-import { renderFrequencyOrWave } from "$lib/audio-visualization/frequencyWave";
-import { renderGeometryOrParticles } from "$lib/audio-visualization/geometryParticles";
+} from "#lib/audio-visualization/core.js";
+import { renderFrequencyOrWave } from "#lib/audio-visualization/frequencyWave.js";
+import { renderGeometryOrParticles } from "#lib/audio-visualization/geometryParticles.js";
 
 export {
   createVisualizationState,
   resetVisualizationState,
   type VisualizationFrame,
   type VisualizationState,
-} from "$lib/audio-visualization/core";
+} from "#lib/audio-visualization/core.js";
 
 export function renderVisualization(
   mode: AudioVisualizationMode,

@@ -49,11 +49,14 @@
     type PodcastOverview,
     type PodcastRequest,
     type PodcastSummary,
-  } from "$lib/api";
-  import { formatPlaybackTime, podcastPlayer } from "$lib/podcastPlayer.svelte";
-  import { motionDisclosure } from "$lib/motion.svelte";
+  } from "#lib/api.js";
+  import {
+    formatPlaybackTime,
+    podcastPlayer,
+  } from "#lib/podcastPlayer.svelte.js";
+  import { motionDisclosure } from "#lib/motion.svelte.js";
   import { SvelteSet } from "svelte/reactivity";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
 
   let { viewerRole }: { viewerRole: string } = $props();
 

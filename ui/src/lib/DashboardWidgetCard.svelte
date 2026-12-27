@@ -6,12 +6,17 @@
   import Paperclip from "lucide-svelte/icons/paperclip";
   import Repeat2 from "lucide-svelte/icons/repeat-2";
   import RotateCcw from "lucide-svelte/icons/rotate-ccw";
-  import DashboardLocalWidget from "$lib/DashboardLocalWidget.svelte";
-  import DashboardMediaWidget from "$lib/DashboardMediaWidget.svelte";
-  import IntegrationWidget from "$lib/IntegrationWidget.svelte";
-  import NtfyPriority from "$lib/NtfyPriority.svelte";
-  import WeatherWidget from "$lib/WeatherWidget.svelte";
-  import type { Bookmark, DashboardWidget, Task, UserSettings } from "$lib/api";
+  import DashboardLocalWidget from "#lib/DashboardLocalWidget.svelte";
+  import DashboardMediaWidget from "#lib/DashboardMediaWidget.svelte";
+  import IntegrationWidget from "#lib/IntegrationWidget.svelte";
+  import NtfyPriority from "#lib/NtfyPriority.svelte";
+  import WeatherWidget from "#lib/WeatherWidget.svelte";
+  import type {
+    Bookmark,
+    DashboardWidget,
+    Task,
+    UserSettings,
+  } from "#lib/api.js";
 
   let {
     widget,

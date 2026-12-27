@@ -10670,7 +10670,7 @@ body
 }
 
 /*
- * Page-level view swap, driven by createViewSwap in $lib/viewSwap.svelte.ts.
+ * Page-level view swap, driven by createViewSwap in #lib/viewSwap.svelte.ts.
  * The container carries `view-swap` plus `data-view-phase`/`data-view-direction`;
  * its direct children are what leaves and enters. `view-swap-copy` is for
  * heading copy that swaps alongside the body without a directional slide.
@@ -10700,7 +10700,7 @@ body
 }
 
 /*
- * The shared terminal page title, rendered by `$lib/TypedHeading.svelte`.
+ * The shared terminal page title, rendered by `#lib/TypedHeading.svelte`.
  *
  * Every product page opens with the same command-line heading at the same size, so a
  * cross-fade between them reads as nothing happening. The heading instead backspaces the

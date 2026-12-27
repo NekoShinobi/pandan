@@ -12,8 +12,8 @@
   import Trash2 from "lucide-svelte/icons/trash-2";
   import X from "lucide-svelte/icons/x";
   import { onMount } from "svelte";
-  import { motionPopover } from "$lib/motion.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import { motionPopover } from "#lib/motion.svelte.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     announcementAuthorAvatarUrl,
     announcementImageUrl,
@@ -26,7 +26,7 @@
     uploadAnnouncementImage,
     type Announcement,
     type AnnouncementImage,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let {
     viewerRole,

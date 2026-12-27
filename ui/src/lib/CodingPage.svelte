@@ -11,8 +11,8 @@
   import Trash2 from "lucide-svelte/icons/trash-2";
   import X from "lucide-svelte/icons/x";
   import { onMount, tick } from "svelte";
-  import { motionPopover, motionSurfaceEnter } from "$lib/motion.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import { motionPopover, motionSurfaceEnter } from "#lib/motion.svelte.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     createCodingCategory,
     createCodingProject,
@@ -29,7 +29,7 @@
     type CodingProject,
     type CodingProvider,
     type CodingResponse,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const emptyCoding: CodingResponse = {
     projects: [],

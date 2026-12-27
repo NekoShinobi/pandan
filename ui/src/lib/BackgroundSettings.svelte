@@ -11,7 +11,7 @@
     type LoginAppearance,
     type UserAppearance,
     type WallpaperSlot,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type BackgroundSlot = Extract<WallpaperSlot, "welcome" | "login">;
 

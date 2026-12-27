@@ -5,7 +5,7 @@
     deleteBrandAsset,
     updateBrandAsset,
     type InstanceBranding,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type BrandAssetKind = "logo" | "favicon";
 

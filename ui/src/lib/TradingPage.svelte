@@ -18,10 +18,10 @@
     tradingEventsUrl,
     type TradingResponse,
     type TradingStreamEvent,
-  } from "$lib/api";
-  import { motionDisclosure } from "$lib/motion.svelte";
-  import TradingSecFeed from "$lib/TradingSecFeed.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  } from "#lib/api.js";
+  import { motionDisclosure } from "#lib/motion.svelte.js";
+  import TradingSecFeed from "#lib/TradingSecFeed.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
 
   type StreamState =
     | "off"

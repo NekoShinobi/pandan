@@ -5,7 +5,7 @@
   import Pencil from "lucide-svelte/icons/pencil";
   import Plus from "lucide-svelte/icons/plus";
   import Trash2 from "lucide-svelte/icons/trash-2";
-  import EmbeddedPageIcon from "$lib/EmbeddedPageIcon.svelte";
+  import EmbeddedPageIcon from "#lib/EmbeddedPageIcon.svelte";
   import {
     createGlobalEmbeddedPage,
     createPersonalEmbeddedPage,
@@ -21,7 +21,7 @@
     type EmbeddedPageInput,
     type EmbeddedPagesResponse,
     type EmbeddedPageScope,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const DEFAULT_IFRAME_HEIGHT = 720;
   const lucideIconNames = [

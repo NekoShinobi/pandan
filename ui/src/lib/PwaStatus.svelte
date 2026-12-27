@@ -2,7 +2,7 @@
   import RefreshCw from "lucide-svelte/icons/refresh-cw";
   import WifiOff from "lucide-svelte/icons/wifi-off";
   import { onMount } from "svelte";
-  import { pwa } from "$lib/pwa.svelte";
+  import { pwa } from "#lib/pwa.svelte.js";
 
   onMount(() => pwa.initialize());
 </script>

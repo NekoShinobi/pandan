@@ -19,12 +19,15 @@
     type JellyfinMusicItem,
     type JellyfinMusicKind,
     type JellyfinStatus,
-  } from "$lib/api";
-  import { motionSurfaceEnter } from "$lib/motion.svelte";
-  import MusicQueueDialog from "$lib/MusicQueueDialog.svelte";
-  import { formatPlaybackTime, podcastPlayer } from "$lib/podcastPlayer.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
-  import { createViewSwap } from "$lib/viewSwap.svelte";
+  } from "#lib/api.js";
+  import { motionSurfaceEnter } from "#lib/motion.svelte.js";
+  import MusicQueueDialog from "#lib/MusicQueueDialog.svelte";
+  import {
+    formatPlaybackTime,
+    podcastPlayer,
+  } from "#lib/podcastPlayer.svelte.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
+  import { createViewSwap } from "#lib/viewSwap.svelte.js";
 
   let {
     onOpenAccountSettings,

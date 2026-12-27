@@ -10,11 +10,11 @@ import {
   type JellyfinMusicItem,
   type PodcastEpisode,
   type YoutubeDownloadJob,
-} from "$lib/api";
+} from "#lib/api.js";
 import {
   isAudioVisualizationMode,
   type AudioVisualizationMode,
-} from "$lib/audioVisualizationCatalog";
+} from "#lib/audioVisualizationCatalog.js";
 import {
   adjustHexLightness,
   hexToHsl,
@@ -22,9 +22,9 @@ import {
   normalizeHexColor,
   rotateHexHue,
   type HexColor,
-} from "$lib/color";
+} from "#lib/color.js";
 
-export type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+export type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
 
 /**
  * Playback state for the Podcasts page.

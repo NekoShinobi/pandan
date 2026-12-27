@@ -8,8 +8,8 @@
   import X from "lucide-svelte/icons/x";
   import { onMount } from "svelte";
   import "./BookmarksPage.css";
-  import BookmarkLibraryIcon from "$lib/BookmarkLibraryIcon.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import BookmarkLibraryIcon from "#lib/BookmarkLibraryIcon.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     createBookmarkLibraryCategory,
     createBookmarkLibraryItem,
@@ -23,7 +23,7 @@
     type BookmarkLibraryItem,
     type BookmarkLibraryResponse,
     type BookmarkLibraryScope,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let {
     administrator,

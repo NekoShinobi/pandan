@@ -17,7 +17,7 @@
     updateDashboardWidgetConfig,
     type DashboardWidget,
     type UserSettings,
-  } from "$lib/api";
+  } from "#lib/api.js";
   import {
     compassDirection,
     fetchWeatherSnapshot,
@@ -27,7 +27,7 @@
     type TemperatureUnit,
     type WeatherLocation,
     type WeatherSnapshot,
-  } from "$lib/weather";
+  } from "#lib/weather.js";
 
   let {
     widget,

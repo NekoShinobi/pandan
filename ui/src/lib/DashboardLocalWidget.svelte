@@ -9,7 +9,7 @@
     bookmarkFaviconUrl,
     type Bookmark,
     type DashboardWidget,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type DashboardClock = {
     timezone: string;

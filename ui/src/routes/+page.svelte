@@ -49,41 +49,41 @@
   import X from "lucide-svelte/icons/x";
   import Youtube from "lucide-svelte/icons/circle-play";
   import { onDestroy, onMount, tick } from "svelte";
-  import { createViewSwap } from "$lib/viewSwap.svelte";
-  import { motionDisclosure, motionPopover } from "$lib/motion.svelte";
+  import { createViewSwap } from "#lib/viewSwap.svelte.js";
+  import { motionDisclosure, motionPopover } from "#lib/motion.svelte.js";
   import {
     PAYMENT_CALENDAR_COLOR,
     paymentDateKeysBetween,
-  } from "$lib/paymentSchedule";
+  } from "#lib/paymentSchedule.js";
   import { MediaQuery, SvelteMap, SvelteSet } from "svelte/reactivity";
-  import AnimatedList from "$lib/components/AnimatedList.svelte";
-  import PandanColorPicker from "$lib/components/PandanColorPicker.svelte";
-  import PandanDatePicker from "$lib/components/PandanDatePicker.svelte";
-  import AudioVisualization from "$lib/AudioVisualization.svelte";
-  import AudioVisualizationControl from "$lib/AudioVisualizationControl.svelte";
-  import BackgroundSettings from "$lib/BackgroundSettings.svelte";
-  import BrandingSettings from "$lib/BrandingSettings.svelte";
-  import PrismaticBurst from "$lib/components/PrismaticBurst.svelte";
-  import DashboardWidgetCard from "$lib/DashboardWidgetCard.svelte";
-  import DashboardWidgetSettingsDialog from "$lib/DashboardWidgetSettingsDialog.svelte";
-  import EmbeddedPage from "$lib/EmbeddedPage.svelte";
-  import EmbeddedPageIcon from "$lib/EmbeddedPageIcon.svelte";
-  import JellyfinSettings from "$lib/JellyfinSettings.svelte";
-  import LazyPage from "$lib/LazyPage.svelte";
-  import NtfyPopover from "$lib/NtfyPopover.svelte";
-  import NtfyPriority from "$lib/NtfyPriority.svelte";
-  import NetworkAccessSettings from "$lib/NetworkAccessSettings.svelte";
-  import OllamaSettings from "$lib/OllamaSettings.svelte";
-  import PwaInstallSettings from "$lib/PwaInstallSettings.svelte";
-  import SidebarUtilities from "$lib/SidebarUtilities.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import AnimatedList from "#lib/components/AnimatedList.svelte";
+  import PandanColorPicker from "#lib/components/PandanColorPicker.svelte";
+  import PandanDatePicker from "#lib/components/PandanDatePicker.svelte";
+  import AudioVisualization from "#lib/AudioVisualization.svelte";
+  import AudioVisualizationControl from "#lib/AudioVisualizationControl.svelte";
+  import BackgroundSettings from "#lib/BackgroundSettings.svelte";
+  import BrandingSettings from "#lib/BrandingSettings.svelte";
+  import PrismaticBurst from "#lib/components/PrismaticBurst.svelte";
+  import DashboardWidgetCard from "#lib/DashboardWidgetCard.svelte";
+  import DashboardWidgetSettingsDialog from "#lib/DashboardWidgetSettingsDialog.svelte";
+  import EmbeddedPage from "#lib/EmbeddedPage.svelte";
+  import EmbeddedPageIcon from "#lib/EmbeddedPageIcon.svelte";
+  import JellyfinSettings from "#lib/JellyfinSettings.svelte";
+  import LazyPage from "#lib/LazyPage.svelte";
+  import NtfyPopover from "#lib/NtfyPopover.svelte";
+  import NtfyPriority from "#lib/NtfyPriority.svelte";
+  import NetworkAccessSettings from "#lib/NetworkAccessSettings.svelte";
+  import OllamaSettings from "#lib/OllamaSettings.svelte";
+  import PwaInstallSettings from "#lib/PwaInstallSettings.svelte";
+  import SidebarUtilities from "#lib/SidebarUtilities.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     MAX_PLAYBACK_VOLUME,
     SKIP_BACK_SECONDS,
     SKIP_FORWARD_SECONDS,
     formatPlaybackTime,
     podcastPlayer,
-  } from "$lib/podcastPlayer.svelte";
+  } from "#lib/podcastPlayer.svelte.js";
   import {
     applyDashboardTemplate,
     archiveTask,
@@ -151,8 +151,8 @@
     type WallSlot,
     type WidgetKind,
     type WidgetSize,
-  } from "$lib/api";
-  import type { ColorPreset, HexColor } from "$lib/color";
+  } from "#lib/api.js";
+  import type { ColorPreset, HexColor } from "#lib/color.js";
   import type { PageData } from "./$types";
 
   type AuthMode = "login" | "register";
@@ -5126,12 +5126,12 @@
             </section>
           {:else if activeSection === "announcements"}
             <LazyPage
-              page={import("$lib/AnnouncementsPage.svelte")}
+              page={import("#lib/AnnouncementsPage.svelte")}
               props={{ viewerRole: dashboard.user.role }}
             />
           {:else if activeSection === "bookmarks"}
             <LazyPage
-              page={import("$lib/BookmarksPage.svelte")}
+              page={import("#lib/BookmarksPage.svelte")}
               props={{
                 administrator: dashboard.user.role === "administrator",
                 onToast: showToast,
@@ -5932,7 +5932,7 @@
             </section>
           {:else if activeSection === "kanban"}
             <LazyPage
-              page={import("$lib/KanbanPage.svelte")}
+              page={import("#lib/KanbanPage.svelte")}
               props={{
                 section: kanbanSection,
                 viewerId: dashboard.user.id,
@@ -5940,7 +5940,7 @@
             />
           {:else if activeSection === "calendar"}
             <LazyPage
-              page={import("$lib/CalendarPage.svelte")}
+              page={import("#lib/CalendarPage.svelte")}
               props={{
                 tasks,
                 weekStart: dashboard.settings.calendar_week_start,
@@ -5952,19 +5952,19 @@
             />
           {:else if activeSection === "contacts"}
             <LazyPage
-              page={import("$lib/ContactsPage.svelte")}
+              page={import("#lib/ContactsPage.svelte")}
               props={{
                 initialContactId: contactDetailId,
                 onInitialContactHandled: () => (contactDetailId = null),
               }}
             />
           {:else if activeSection === "rss"}
-            <LazyPage page={import("$lib/RssReaderPage.svelte")} props={{}} />
+            <LazyPage page={import("#lib/RssReaderPage.svelte")} props={{}} />
           {:else if activeSection === "journal"}
-            <LazyPage page={import("$lib/JournalPage.svelte")} props={{}} />
+            <LazyPage page={import("#lib/JournalPage.svelte")} props={{}} />
           {:else if activeSection === "lines"}
             <LazyPage
-              page={import("$lib/LinesPage.svelte")}
+              page={import("#lib/LinesPage.svelte")}
               props={{
                 viewerId: dashboard.user.id,
                 viewerName: dashboard.settings.display_name,
@@ -5975,7 +5975,7 @@
             />
           {:else if activeSection === "walls"}
             <LazyPage
-              page={import("$lib/WallsPage.svelte")}
+              page={import("#lib/WallsPage.svelte")}
               props={{
                 viewerId: dashboard.user.id,
                 viewerRole: dashboard.user.role,
@@ -5984,12 +5984,12 @@
             />
           {:else if activeSection === "youtube"}
             <LazyPage
-              page={import("$lib/YoutubePage.svelte")}
+              page={import("#lib/YoutubePage.svelte")}
               props={{ ondownload: openDownload }}
             />
           {:else if activeSection === "downloads"}
             <LazyPage
-              page={import("$lib/DownloadsPage.svelte")}
+              page={import("#lib/DownloadsPage.svelte")}
               props={{
                 viewerRole: dashboard.user.role,
                 initialUrl: downloadsPrefillUrl,
@@ -5998,12 +5998,12 @@
             />
           {:else if activeSection === "podcasts"}
             <LazyPage
-              page={import("$lib/PodcastsPage.svelte")}
+              page={import("#lib/PodcastsPage.svelte")}
               props={{ viewerRole: dashboard.user.role }}
             />
           {:else if activeSection === "music"}
             <LazyPage
-              page={import("$lib/MusicPage.svelte")}
+              page={import("#lib/MusicPage.svelte")}
               props={{
                 onOpenAccountSettings: () => openSettings("user-settings"),
                 onOpenAdminSettings: () =>
@@ -6015,10 +6015,10 @@
               }}
             />
           {:else if activeSection === "coding"}
-            <LazyPage page={import("$lib/CodingPage.svelte")} props={{}} />
+            <LazyPage page={import("#lib/CodingPage.svelte")} props={{}} />
           {:else if activeSection === "subscriptions"}
             <LazyPage
-              page={import("$lib/SubscriptionsPage.svelte")}
+              page={import("#lib/SubscriptionsPage.svelte")}
               props={{}}
             />
           {:else if activeSection === "settings"}
@@ -6302,7 +6302,7 @@
                         </div>
                       {:else if settingsCategory === "custom-pages"}
                         <LazyPage
-                          page={import("$lib/EmbeddedPagesSettings.svelte")}
+                          page={import("#lib/EmbeddedPagesSettings.svelte")}
                           props={{
                             pages: dashboard.embedded_pages,
                             isAdministrator:
@@ -6853,7 +6853,7 @@
                         </div>
                       {:else if settingsCategory === "logs" && dashboard.user.role === "administrator"}
                         <LazyPage
-                          page={import("$lib/LogsSettings.svelte")}
+                          page={import("#lib/LogsSettings.svelte")}
                           props={{}}
                         />
                       {:else if settingsCategory === "user-management" && dashboard.user.role === "administrator"}
@@ -7018,7 +7018,7 @@
           {:else if activeSection === "notifications"}
             {#key ntfyFocusedNotificationId}
               <LazyPage
-                page={import("$lib/NtfyPage.svelte")}
+                page={import("#lib/NtfyPage.svelte")}
                 props={{
                   focusNotificationId: ntfyFocusedNotificationId,
                   onConfigurationChanged: () => (ntfyRevision += 1),
@@ -7026,7 +7026,7 @@
               />
             {/key}
           {:else if activeSection === "trading"}
-            <LazyPage page={import("$lib/TradingPage.svelte")} props={{}} />
+            <LazyPage page={import("#lib/TradingPage.svelte")} props={{}} />
           {:else if activeEmbeddedPage}
             <EmbeddedPage
               page={activeEmbeddedPage}

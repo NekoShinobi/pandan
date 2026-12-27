@@ -7,14 +7,14 @@
     AUDIO_VISUALIZATION_GROUPS,
     isAudioVisualizationMode,
     type AudioVisualizationMode,
-  } from "$lib/audioVisualizationCatalog";
+  } from "#lib/audioVisualizationCatalog.js";
   import {
     dashboardWidgetImageUrl,
     deleteDashboardWidgetImage,
     updateDashboardWidgetConfig,
     uploadDashboardWidgetImage,
     type DashboardWidget,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let {
     widget,

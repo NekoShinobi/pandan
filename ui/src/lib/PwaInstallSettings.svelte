@@ -2,7 +2,7 @@
   import Check from "lucide-svelte/icons/check";
   import Download from "lucide-svelte/icons/download";
   import MonitorSmartphone from "lucide-svelte/icons/monitor-smartphone";
-  import { pwa } from "$lib/pwa.svelte";
+  import { pwa } from "#lib/pwa.svelte.js";
 </script>
 
 <section class="pwa-install-settings" data-od-id="pwa-install-settings">

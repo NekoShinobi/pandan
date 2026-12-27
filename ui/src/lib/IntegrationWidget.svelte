@@ -17,7 +17,7 @@
     type WidgetData,
     type WidgetDataItem,
     type YoutubeGroup,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let {
     widget,

@@ -1,4 +1,4 @@
-import type { PaymentFrequencyUnit, PaymentSubscription } from "$lib/api";
+import type { PaymentFrequencyUnit, PaymentSubscription } from "#lib/api.js";
 
 export const PAYMENT_CALENDAR_SOURCE_ID = "subscription-payments";
 export const PAYMENT_CALENDAR_COLOR = "#FBBF24";

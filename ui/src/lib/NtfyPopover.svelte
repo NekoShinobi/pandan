@@ -6,15 +6,15 @@
   import X from "lucide-svelte/icons/x";
   import { onMount } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import { motionPopover } from "$lib/motion.svelte";
-  import NtfyPriority from "$lib/NtfyPriority.svelte";
-  import { presentNtfyTags } from "$lib/ntfyPresentation";
+  import { motionPopover } from "#lib/motion.svelte.js";
+  import NtfyPriority from "#lib/NtfyPriority.svelte";
+  import { presentNtfyTags } from "#lib/ntfyPresentation.js";
   import {
     BrowserNotifications,
     browserNotificationPermission,
     watchBrowserNotificationPermission,
     type BrowserNotificationPermission,
-  } from "$lib/browserNotifications";
+  } from "#lib/browserNotifications.js";
   import {
     fetchNtfy,
     markNtfySeen,
@@ -23,7 +23,7 @@
     type NtfyNotification,
     type NtfyRealtimeEvent,
     type NtfyResponse,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1_000;
   const PREVIEW_PAGE_SIZE = 5;

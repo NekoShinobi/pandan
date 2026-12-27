@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import GripVertical from "lucide-svelte/icons/grip-vertical";
-  import type { YoutubeGroup } from "$lib/api";
+  import type { YoutubeGroup } from "#lib/api.js";
 
   let {
     active,

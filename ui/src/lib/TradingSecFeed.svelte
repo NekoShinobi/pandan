@@ -7,7 +7,7 @@
     fetchTradingSecFeed,
     type TradingSecFeedResponse,
     type TradingSecFeedSource,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type SourceFilter = "all" | TradingSecFeedSource;
 

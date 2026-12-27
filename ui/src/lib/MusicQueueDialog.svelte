@@ -5,11 +5,11 @@
   import Play from "lucide-svelte/icons/play";
   import Trash2 from "lucide-svelte/icons/trash-2";
   import X from "lucide-svelte/icons/x";
-  import type { JellyfinMusicItem } from "$lib/api";
+  import type { JellyfinMusicItem } from "#lib/api.js";
   import {
     formatPlaybackTime,
     podcastPlayer,
-  } from "$lib/podcastPlayer.svelte";
+  } from "#lib/podcastPlayer.svelte.js";
 
   let {
     open,

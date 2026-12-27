@@ -6,7 +6,7 @@
     type LogEntry,
     type LogLevel,
     type LoggingSnapshot,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const levelOptions: Array<{ value: LogLevel; label: string }> = [
     { value: "error", label: "Error" },

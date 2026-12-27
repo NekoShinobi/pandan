@@ -12,7 +12,7 @@
 </script>
 
 <script lang="ts">
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
   import { onDestroy, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
 

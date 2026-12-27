@@ -7,7 +7,7 @@
     type NetworkAccessAction,
     type NetworkAccessIntegration,
     type NetworkAccessRule,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   const integrationOptions: Array<{
     value: NetworkAccessIntegration;

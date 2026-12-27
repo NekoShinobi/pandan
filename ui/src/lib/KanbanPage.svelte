@@ -24,14 +24,14 @@
   import X from "lucide-svelte/icons/x";
   import { onDestroy, onMount, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import PandanColorPicker from "$lib/components/PandanColorPicker.svelte";
-  import PandanDatePicker from "$lib/components/PandanDatePicker.svelte";
-  import type { HexColor } from "$lib/color";
-  import { kanbanLabelColorCss } from "$lib/kanbanLabelColor";
-  import { createViewSwap } from "$lib/viewSwap.svelte";
-  import KanbanCardSortable from "$lib/KanbanCardSortable.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
-  import KanbanColumnDropzone from "$lib/KanbanColumnDropzone.svelte";
+  import PandanColorPicker from "#lib/components/PandanColorPicker.svelte";
+  import PandanDatePicker from "#lib/components/PandanDatePicker.svelte";
+  import type { HexColor } from "#lib/color.js";
+  import { kanbanLabelColorCss } from "#lib/kanbanLabelColor.js";
+  import { createViewSwap } from "#lib/viewSwap.svelte.js";
+  import KanbanCardSortable from "#lib/KanbanCardSortable.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
+  import KanbanColumnDropzone from "#lib/KanbanColumnDropzone.svelte";
   import {
     archiveKanbanCard,
     createKanbanBoard,
@@ -75,7 +75,7 @@
     type KanbanRole,
     type KanbanSection,
     type KanbanWorkspaceSettings,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let { section, viewerId }: { section: KanbanSection; viewerId: string } =
     $props();

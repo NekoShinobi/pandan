@@ -12,14 +12,14 @@
   import Sun from "lucide-svelte/icons/sun";
   import X from "lucide-svelte/icons/x";
   import { onDestroy, onMount } from "svelte";
-  import { updateUserSettings, type UserSettings } from "$lib/api";
+  import { updateUserSettings, type UserSettings } from "#lib/api.js";
   import {
     fetchWeatherSnapshot,
     searchWeatherLocations,
     weatherCodeLabel,
     type TemperatureUnit,
     type WeatherSnapshot,
-  } from "$lib/weather";
+  } from "#lib/weather.js";
 
   interface SidebarUtilityPreferences {
     timezones: string[];

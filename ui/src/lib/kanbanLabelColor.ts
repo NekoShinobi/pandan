@@ -1,4 +1,4 @@
-import { isHexColor, normalizeHexColor } from "$lib/color";
+import { isHexColor, normalizeHexColor } from "#lib/color.js";
 
 const legacyLabelColors: Record<string, string> = {
   accent: "var(--accent)",

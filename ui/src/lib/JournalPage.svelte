@@ -25,15 +25,15 @@
     emojiCategories,
     type EmojiCatalogEntry,
     type EmojiCategoryId,
-  } from "$lib/emojiCatalog";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  } from "#lib/emojiCatalog.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     createJournalNode,
     deleteJournalNode,
     fetchJournal,
     updateJournalNode,
     type JournalNode,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type TreeRow = { node: JournalNode; depth: number };
   type ViewMode = "raw" | "rendered";

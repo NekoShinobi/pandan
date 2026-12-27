@@ -22,8 +22,8 @@
   import X from "lucide-svelte/icons/x";
   import { onMount, tick } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import TypedHeading from "$lib/TypedHeading.svelte";
-  import YoutubeGroupSortable from "$lib/YoutubeGroupSortable.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
+  import YoutubeGroupSortable from "#lib/YoutubeGroupSortable.svelte";
   import {
     createYoutubeGroup,
     createYoutubeSubscription,
@@ -40,7 +40,7 @@
     type YoutubeReaderResponse,
     type YoutubeSubscription,
     type YoutubeVideo,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type YoutubeView = "latest" | "watch-later";
 

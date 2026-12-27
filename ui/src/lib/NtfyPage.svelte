@@ -10,9 +10,9 @@
   import X from "lucide-svelte/icons/x";
   import { onMount } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import NtfyPriority from "$lib/NtfyPriority.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
-  import { presentNtfyTags } from "$lib/ntfyPresentation";
+  import NtfyPriority from "#lib/NtfyPriority.svelte";
+  import TypedHeading from "#lib/TypedHeading.svelte";
+  import { presentNtfyTags } from "#lib/ntfyPresentation.js";
   import {
     createNtfyTopic,
     deleteNtfyConnection,
@@ -30,7 +30,7 @@
     type NtfyRealtimeEvent,
     type NtfyResponse,
     type NtfyTopic,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   let {
     focusNotificationId = "",

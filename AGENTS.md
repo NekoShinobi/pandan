@@ -22,7 +22,7 @@ This file is the source of truth for AI-assisted changes. Keep the public `READM
 
 ## Repository map
 
-- `ui/` — SvelteKit 5 static frontend, TypeScript, Tailwind CSS 4.
+- `ui/` — SvelteKit 3 static frontend on Svelte 5, TypeScript, Tailwind CSS 4.
 - `ui/src/routes/+page.svelte` — application shell, authentication, settings, dashboard, Tasks, and product navigation.
 - `ui/src/lib/KanbanPage.svelte` — Kanban boards, card collaboration, workspace membership, and permission settings.
 - `ui/src/lib/PodcastsPage.svelte` — podcast catalogue, requests, listening views, and the administrator review queue.
@@ -252,6 +252,16 @@ This file is the source of truth for AI-assisted changes. Keep the public `READM
   players, toasts, sidebars, headers, modal action rails, and full-height dialogs must remain inside
   those insets in both portrait and landscape.
 - Use Svelte 5 patterns and run the Svelte autofixer after modifying a `.svelte` file.
+- SvelteKit 3 configuration, including the static adapter and its `200.html` fallback, lives in the
+  `sveltekit({...})` plugin options in `ui/vite.config.ts`; there is no `svelte.config.js`. Import
+  shared UI modules through the `#lib/*` subpath import declared in `ui/package.json`, with explicit
+  extensions (`#lib/api.js`, `#lib/pwa.svelte.js`, `#lib/PwaStatus.svelte`). Use `$app/env`, not
+  the deprecated `$app/environment`.
+- The service worker is `ui/src/service-worker/index.ts`, a separate TypeScript project
+  (`ui/src/service-worker/tsconfig.json` extends `$app/tsconfig/service-worker`) excluded from the
+  root `tsconfig.json`; `svelte-check` does not cover it, so type-check it with
+  `tsc -p src/service-worker`. It precaches from `$app/manifest` (`immutable` plus static `assets`)
+  keyed by `version` from `$app/env`. SvelteKit registers it as a module worker.
 - Use the official `@dnd-kit/svelte` adapter and `@dnd-kit/helpers` for Kanban card sorting; do not replace it with native HTML drag events or `svelte-dnd-action`.
 - Use Lucide Svelte for interface icons; do not introduce emoji controls.
 - Build standard actions from `ui-button` plus exactly one role class: `ui-button--primary`, `ui-button--secondary`, `ui-button--ghost`, or `ui-button--danger`. Add `ui-button--icon` only for icon-only controls.
@@ -260,7 +270,7 @@ This file is the source of truth for AI-assisted changes. Keep the public `READM
 - Keep the terminal visual language: near-black surfaces, restrained green accents, monospaced content, crisp borders, and translucent structure over wallpaper.
 - Reuse existing CSS tokens and components before adding new styles. Avoid isolated hardcoded colors.
 - A refresh must never blank what is already on screen. Only a first load may show a loading state; a later one keeps the current records up until the new set lands, and a failure reports itself beside them rather than replacing them. Track "has ever loaded" with a plain variable, not `$state`, so the loader does not depend on its own completion.
-- Product pages share one terminal header: `page-header` alongside the page's own class, a `$ {page} --{view}` title rendered by `$lib/TypedHeading.svelte`, and a muted mono standfirst ruled off from the body. The heading element belongs to the component, so style it through `.typed-heading` in `ui/src/app.css`; a page-scoped `h2` rule cannot reach it.
+- Product pages share one terminal header: `page-header` alongside the page's own class, a `$ {page} --{view}` title rendered by `#lib/TypedHeading.svelte`, and a muted mono standfirst ruled off from the body. The heading element belongs to the component, so style it through `.typed-heading` in `ui/src/app.css`; a page-scoped `h2` rule cannot reach it.
 - `TypedHeading` keeps the exact visible title in module scope behind a newest-instance ownership token. Page components may be created before the outgoing one is destroyed, so only the newest owner may update the handoff; this lets the incoming title backspace what the reader actually saw without a stale teardown reviving older text. The first hydrated heading starts empty and types once; reduced motion resolves it immediately.
 - Scrollbars are a shared surface, not a per-component one. Reuse the custom scrollbar in `ui/src/app.css` and give every layout-level scroll container `scrollbar-gutter: stable`; see `DESIGN.md`.
 - Keep modals centered, consistently structured, dismissible by their close control, and animated from the top with reduced-motion fallbacks.

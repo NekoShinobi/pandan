@@ -5,7 +5,7 @@
   import ZoomIn from "lucide-svelte/icons/zoom-in";
   import ZoomOut from "lucide-svelte/icons/zoom-out";
   import { tick } from "svelte";
-  import { motionPopover } from "$lib/motion.svelte";
+  import { motionPopover } from "#lib/motion.svelte.js";
 
   type CalendarPickerView = "days" | "months" | "years";
 

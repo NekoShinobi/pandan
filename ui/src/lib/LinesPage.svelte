@@ -16,8 +16,8 @@
   import X from "lucide-svelte/icons/x";
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
-  import { createViewSwap } from "$lib/viewSwap.svelte";
-  import { motionPopover } from "$lib/motion.svelte";
+  import { createViewSwap } from "#lib/viewSwap.svelte.js";
+  import { motionPopover } from "#lib/motion.svelte.js";
   import {
     createLinePost,
     deleteLinePost,
@@ -32,7 +32,7 @@
     type LinePost,
     type LineThread,
     type LineVisibility,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   type LinesView =
     | { kind: "feed" }

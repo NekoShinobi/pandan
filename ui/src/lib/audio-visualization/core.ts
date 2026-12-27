@@ -1,4 +1,4 @@
-import type { AudioVisualizationMode } from "$lib/audioVisualizationCatalog";
+import type { AudioVisualizationMode } from "#lib/audioVisualizationCatalog.js";
 
 export type VisualParticle = {
   x: number;

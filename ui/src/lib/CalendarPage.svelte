@@ -10,14 +10,14 @@
   import Trash2 from "lucide-svelte/icons/trash-2";
   import X from "lucide-svelte/icons/x";
   import { onMount, tick, untrack } from "svelte";
-  import PandanColorPicker from "$lib/components/PandanColorPicker.svelte";
-  import { motionPopover } from "$lib/motion.svelte";
-  import TypedHeading from "$lib/TypedHeading.svelte";
+  import PandanColorPicker from "#lib/components/PandanColorPicker.svelte";
+  import { motionPopover } from "#lib/motion.svelte.js";
+  import TypedHeading from "#lib/TypedHeading.svelte";
   import {
     PAYMENT_CALENDAR_COLOR,
     PAYMENT_CALENDAR_SOURCE_ID,
     paymentDateKeysBetween,
-  } from "$lib/paymentSchedule";
+  } from "#lib/paymentSchedule.js";
   import {
     createCalendarSubscription,
     deleteCalendarSubscription,
@@ -33,7 +33,7 @@
     type PaymentSubscription,
     type Task,
     type UserSettings,
-  } from "$lib/api";
+  } from "#lib/api.js";
 
   interface CalendarDay {
     key: string;

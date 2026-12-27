@@ -1,17 +1,17 @@
 <script lang="ts">
   import AudioLines from "lucide-svelte/icons/audio-lines";
   import ImageIcon from "lucide-svelte/icons/image";
-  import AudioVisualization from "$lib/AudioVisualization.svelte";
+  import AudioVisualization from "#lib/AudioVisualization.svelte";
   import {
     AUDIO_VISUALIZATION_STYLES,
     isAudioVisualizationMode,
     type AudioVisualizationMode,
-  } from "$lib/audioVisualizationCatalog";
+  } from "#lib/audioVisualizationCatalog.js";
   import {
     dashboardWidgetImageUrl,
     type DashboardWidget,
-  } from "$lib/api";
-  import { podcastPlayer } from "$lib/podcastPlayer.svelte";
+  } from "#lib/api.js";
+  import { podcastPlayer } from "#lib/podcastPlayer.svelte.js";
 
   let { widget }: { widget: DashboardWidget } = $props();
 
