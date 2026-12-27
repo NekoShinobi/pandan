@@ -164,20 +164,20 @@ Open the header Bell and turn on **Enable browser notifications** to allow deskt
 | Variable                          | Default                   | Description                                                                                                                                                                                                                                                                |
 | --------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                    | `sqlite://data/pandan.db` | SQLx SQLite URL. Production Compose overrides this with `sqlite:///app/data/pandan.db`.                                                                                                                                                                                    |
-| `PORT`                            | `9651`                    | Server port when running directly; in production Compose it selects the published host port while the container continues to listen on `9651`.                                                                                                                             |
+| `PORT`                            | `9651`                    | Server port when running directly; in production Compose it selects the published host port while the container continues to listen on `9651`. The image health check follows a `PORT` override. A value other than a port from 1 to 65535 stops startup with an error.    |
 | `RUST_LOG`                        | `info`                    | Rust tracing filter, such as `info`, `debug`, or a crate-specific filter.                                                                                                                                                                                                  |
-| `PANDAN_LOG_DIR`                  | `data/logs`               | Directory for persistent structured JSONL logs. Production Compose sets `/app/data/logs`; container development sets `/app/.devdata/logs`. The path is operator-controlled, while file enablement, level, rotation, and retention are managed in **Settings → Logs**. |
+| `PANDAN_LOG_DIR`                  | `data/logs`               | Directory for persistent structured JSONL logs. Production Compose sets `/app/data/logs`; container development sets `/app/.devdata/logs`. The path is operator-controlled, while file enablement, level, rotation, and retention are managed in **Settings → Logs**.      |
 | `COOKIE_SECURE`                   | `false`                   | Accepts `1`, `true`, or `yes` (case-insensitive) to mark session and OIDC state cookies as HTTPS-only.                                                                                                                                                                     |
 | `PANDAN_BASE_URL`                 | unset in the server       | Public absolute HTTP(S) application URL. Required when OIDC is enabled, where it derives the callback URL, and used for link-preview URLs. Without it, previews fall back to the address each request arrived on.                                                          |
 | `PANDAN_SECRET_KEY`               | unset                     | Base64 text that decodes to exactly 32 bytes. Enables encrypted provider-credential storage, including ntfy access tokens.                                                                                                                                                 |
 | `INVIDIOUS_BASE_URL`              | unset                     | Optional HTTPS Invidious base URL used before YouTube's public uploads feed.                                                                                                                                                                                               |
 | `INVIDIOUS_ALLOW_PRIVATE_NETWORK` | `false`                   | Accepts `1`, `true`, or `yes` (case-insensitive). Exempts the `INVIDIOUS_BASE_URL` host from the private-network guard, for a self-hosted instance that resolves to a private address. Scoped to that exact host and port; every other outbound URL stays fully validated. |
 | `PANDAN_MEDIA_DIR`                | `data/podcasts`           | Directory for downloaded podcast episodes. Must be writable and on a volume with room for the storage budget. Production Compose sets `/app/data/podcasts`.                                                                                                                |
-| `PANDAN_DOWNLOAD_DIR`             | `data/downloads`          | Private yt-dlp staging and completed-file root. Production Compose sets `/app/data/downloads`; container development sets `/app/.devdata/downloads`. Never expose this directory through a static-file server. |
-| `PANDAN_DOWNLOADS_ENABLED`        | `true`                    | Operator kill switch for new YouTube downloads. The application still starts and existing records remain visible when disabled. |
-| `PANDAN_YTDLP_BIN`                | `yt-dlp` from `PATH`      | Optional explicit yt-dlp executable for host development. Both container images use their verified pinned binary. |
-| `PANDAN_FFMPEG_BIN`               | `ffmpeg` from `PATH`      | Optional explicit FFmpeg executable for host development; `ffprobe` must be installed beside it. Both container images include the pinned Debian package. |
-| `PANDAN_DENO_BIN`                 | `deno` from `PATH`        | Optional explicit Deno executable used by yt-dlp's bundled EJS challenge solver. Both container images use their verified pinned binary. |
+| `PANDAN_DOWNLOAD_DIR`             | `data/downloads`          | Private yt-dlp staging and completed-file root. Production Compose sets `/app/data/downloads`; container development sets `/app/.devdata/downloads`. Never expose this directory through a static-file server.                                                             |
+| `PANDAN_DOWNLOADS_ENABLED`        | `true`                    | Operator kill switch for new YouTube downloads. The application still starts and existing records remain visible when disabled.                                                                                                                                            |
+| `PANDAN_YTDLP_BIN`                | `yt-dlp` from `PATH`      | Optional explicit yt-dlp executable for host development. Both container images use their verified pinned binary.                                                                                                                                                          |
+| `PANDAN_FFMPEG_BIN`               | `ffmpeg` from `PATH`      | Optional explicit FFmpeg executable for host development; `ffprobe` must be installed beside it. Both container images include the pinned Debian package.                                                                                                                  |
+| `PANDAN_DENO_BIN`                 | `deno` from `PATH`        | Optional explicit Deno executable used by yt-dlp's bundled EJS challenge solver. Both container images use their verified pinned binary.                                                                                                                                   |
 
 ### Production container settings
 
@@ -218,12 +218,12 @@ OIDC stays disabled when issuer, client ID, and client secret are all absent. A 
 
 ### Development-only settings
 
-| Variable              | Default                                         | Description                                                                                  |
-| --------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `API_URL`             | `http://localhost:${PORT}`                      | API target for the Vite development proxy. Container development sets it to the API service. |
-| `UI_PORT`             | `5173`                                          | Published Vite port in `compose.dev.yml`.                                                    |
-| `VITE_USE_POLLING`    | `true` in `.env.example`                        | Uses polling for Vite file watching, which is useful with bind mounts.                       |
-| `DEV_UID` / `DEV_GID` | Current host IDs through Just; otherwise `1000` | Ownership used by the development containers and named caches.                               |
+| Variable              | Default                                         | Description                                                                                                               |
+| --------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `API_URL`             | `http://localhost:${PORT}`                      | API target for the Vite development proxy. Container development sets it to the API service.                              |
+| `UI_PORT`             | `5174`                                          | Vite port under `just dev`, and the published Vite port in `compose.dev.yml`. Vite refuses a port that is already in use. |
+| `VITE_USE_POLLING`    | `true` in `.env.example`                        | Uses polling for Vite file watching, which is useful with bind mounts.                                                    |
+| `DEV_UID` / `DEV_GID` | Current host IDs through Just; otherwise `1000` | Ownership used by the development containers and named caches.                                                            |
 
 ## OpenID Connect
 
@@ -395,7 +395,7 @@ just dev
 `cargo-nextest`, `cargo-machete`, and `cargo-mutants`. Use `just setup-tools` to refresh only
 those tools.
 
-Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api` to the Rust server on port `9651`; edits to either side reload during development.
+Open [http://localhost:5174](http://localhost:5174), or the port set through `UI_PORT`. Vite proxies `/api` to the Rust server on `PORT` (default `9651`); edits to either side reload during development. If the UI port already has a listener on either `127.0.0.1` or `::1`, Vite stops with an error instead of moving to another port or sharing `localhost` with another app.
 
 For a fully containerized development loop:
 
@@ -403,7 +403,7 @@ For a fully containerized development loop:
 just up-dev
 ```
 
-The development UI is published on `UI_PORT` (default `5173`) and the API on `PORT` (default `9651`). Source files are bind-mounted, while Rust targets, registries, frontend dependencies, Svelte output, and Bun downloads use named caches. The API image includes verified yt-dlp and Deno binaries plus FFmpeg/ffprobe, and keeps private development outputs under `.devdata/downloads`.
+The development UI is published on `UI_PORT` (default `5174`; Vite still listens on `5173` inside the container) and the API on `PORT` (default `9651`). Source files are bind-mounted, while Rust targets, registries, frontend dependencies, Svelte output, and Bun downloads use named caches. The API image includes verified yt-dlp and Deno binaries plus FFmpeg/ffprobe, and keeps private development outputs under `.devdata/downloads`.
 
 ### Quality and build commands
 

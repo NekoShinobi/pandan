@@ -106,7 +106,8 @@ ENV DATABASE_URL=sqlite:///app/data/pandan.db \
 
 EXPOSE 9651
 
+# Shell form so the probe follows a runtime `PORT` override, as the server does.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["curl", "--fail", "--silent", "http://127.0.0.1:9651/api/health"]
+    CMD curl --fail --silent "http://127.0.0.1:${PORT:-9651}/api/health" || exit 1
 
 ENTRYPOINT ["./pandan"]

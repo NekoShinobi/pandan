@@ -9,15 +9,13 @@ use tracing_actix_web::TracingLogger;
 
 #[tokio::main]
 async fn main() -> miette::Result<()> {
+    let port = server_port(std::env::var("PORT"))?;
+
     std::fs::create_dir_all("data")
         .map_err(|error| miette::miette!("failed to create data directory: {error}"))?;
 
     let database_url =
         std::env::var("DATABASE_URL").unwrap_or_else(|_| "sqlite://data/pandan.db".to_owned());
-    let port = std::env::var("PORT")
-        .ok()
-        .and_then(|value| value.parse::<u16>().ok())
-        .unwrap_or(9651);
 
     let pool = db::connect(&database_url)
         .await
@@ -106,6 +104,34 @@ async fn main() -> miette::Result<()> {
     .map_err(|error| miette::miette!("server error: {error}"))
 }
 
+const DEFAULT_PORT: u16 = 9651;
+
+/// Resolves the listening port from `PORT`. An absent or blank value uses the
+/// default; anything else must be a port from 1 to 65535, so a typo stops
+/// startup instead of silently serving on a port the operator did not choose.
+fn server_port(value: Result<String, std::env::VarError>) -> miette::Result<u16> {
+    let value = match value {
+        Ok(value) => value,
+        Err(std::env::VarError::NotPresent) => return Ok(DEFAULT_PORT),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            return Err(miette::miette!(
+                "invalid PORT: the value is not valid Unicode; set a port from 1 to 65535 or unset \
+                 it to use {DEFAULT_PORT}"
+            ));
+        }
+    };
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return Ok(DEFAULT_PORT);
+    }
+    match trimmed.parse::<u16>() {
+        Ok(port) if port != 0 => Ok(port),
+        _ => Err(miette::miette!(
+            "invalid PORT `{value}`: set a port from 1 to 65535 or unset it to use {DEFAULT_PORT}"
+        )),
+    }
+}
+
 fn log_youtube_download_capability(downloads: &server::YoutubeDownloadService) {
     let capability = downloads.capability();
     info!(
@@ -161,6 +187,32 @@ fn is_sqlite_access_code(code: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn server_port_defaults_when_unset_or_blank() {
+        assert_eq!(
+            server_port(Err(std::env::VarError::NotPresent)).unwrap(),
+            DEFAULT_PORT
+        );
+        assert_eq!(server_port(Ok(String::new())).unwrap(), DEFAULT_PORT);
+        assert_eq!(server_port(Ok("  ".to_owned())).unwrap(), DEFAULT_PORT);
+    }
+
+    #[test]
+    fn server_port_accepts_a_valid_port() {
+        assert_eq!(server_port(Ok("9700".to_owned())).unwrap(), 9700);
+        assert_eq!(server_port(Ok(" 8080 ".to_owned())).unwrap(), 8080);
+        assert_eq!(server_port(Ok("65535".to_owned())).unwrap(), 65535);
+    }
+
+    #[test]
+    fn server_port_rejects_invalid_values() {
+        for value in ["0", "65536", "-1", "abc", "9651x", "96 51"] {
+            let message = server_port(Ok(value.to_owned())).unwrap_err().to_string();
+            assert!(message.contains("invalid PORT"), "{value}: {message}");
+            assert!(message.contains(value), "{value}: {message}");
+        }
+    }
 
     #[test]
     fn database_access_error_explains_parent_directory_permissions() {

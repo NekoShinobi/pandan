@@ -60,7 +60,7 @@ services:
         DEV_GID: ${DEV_GID:-1000}
     working_dir: /app/ui
     ports:
-      - "${UI_PORT:-5173}:5173"
+      - "${UI_PORT:-5174}:5173"
     volumes:
       - ./ui:/app/ui
       - ui-node-modules:/app/ui/node_modules
@@ -69,6 +69,9 @@ services:
     environment:
       API_URL: http://api:9651
       PORT: 9651
+      # Vite always listens on 5173 inside the container; UI_PORT above only
+      # selects the published host port.
+      UI_PORT: 5173
       HOME: /tmp
       BUN_INSTALL_CACHE_DIR: /tmp/bun-cache
       VITE_USE_POLLING: ${VITE_USE_POLLING:-true}
