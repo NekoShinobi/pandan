@@ -709,8 +709,7 @@ async fn serve_episode_audio(
         .podcast_media
         .resolve(&cached.file_name)
         .map_err(|_| ApiError::Internal("cached episode is unreadable"))?;
-    let file = NamedFile::open_async(&file_path)
-        .await
+    let file = NamedFile::open(&file_path)
         .map_err(|_| ApiError::Conflict("episode has not been downloaded yet"))?;
 
     // Eviction ranks on this, so playing an episode protects it from being reclaimed.

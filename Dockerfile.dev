@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 
 # Rust development image. Bacon rebuilds and restarts the server on source changes.
 FROM rust:1-slim-trixie

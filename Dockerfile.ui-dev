@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 
 # Vite must run under Node; Bun remains the package manager.
 FROM node:26-trixie-slim
