@@ -1035,8 +1035,7 @@ async fn serve_file(
         .youtube_downloads
         .resolve_file(&job)
         .map_err(|_| ApiError::NotFound("download file not found"))?;
-    let file = NamedFile::open_async(path)
-        .await
+    let file = NamedFile::open(path)
         .map_err(|_| ApiError::NotFound("download file not found"))?
         .set_content_disposition(file_disposition(&job.display_file_name, as_attachment));
     let mut response = file.into_response(&request);

@@ -20,7 +20,7 @@ uuid = { workspace = true }
 db = { path = "../db" }
 
 actix-web = "4.13.0"
-actix-files = "0.6.10"
+actix-files = "0.7.11"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
 tracing-actix-web = "0.7"

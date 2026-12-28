@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 
 # Pin and verify the external media toolchain for the two published Linux
 # architectures. The official yt-dlp standalone executable includes yt-dlp-ejs;
